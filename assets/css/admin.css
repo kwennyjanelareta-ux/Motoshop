@@ -1,0 +1,296 @@
+/* ==========================================================================
+   MotoShop - Admin Dashboard Stylesheet
+   ========================================================================== */
+
+:root {
+  --admin-primary: #dc3545;
+  --admin-primary-dark: #b02a37;
+  --admin-sidebar-bg: #1a1a1a;
+  --admin-body-bg: #f4f6f9;
+  --admin-sidebar-width: 260px;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--admin-body-bg);
+  color: #212529;
+  margin: 0;
+}
+
+/* Sidebar layout */
+.sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: #1a1a1a;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.sidebar .sidebar-brand {
+  padding: 20px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.sidebar .sidebar-brand span,
+.sidebar .sidebar-brand i {
+  color: #dc3545;
+}
+
+.sidebar .sidebar-heading {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6c757d;
+  padding: 14px 20px 6px;
+  font-weight: 700;
+}
+
+.sidebar .nav-link {
+  color: #adb5bd;
+  padding: 12px 20px;
+  border-radius: 6px;
+  margin: 2px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  text-decoration: none;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+  color: #fff;
+  background: #dc3545;
+}
+
+.sidebar .nav-link i {
+  width: 20px;
+  text-align: center;
+}
+
+.main-content {
+  margin-left: 260px;
+  min-height: 100vh;
+  background: #f4f6f9;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-content-body {
+  padding: 25px;
+  flex: 1;
+}
+
+/* Top navbar */
+.admin-navbar {
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  padding: 15px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+
+.admin-navbar .sidebar-toggle-btn {
+  display: none;
+  background: transparent;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: #212529;
+  cursor: pointer;
+}
+
+/* Stats cards */
+.stat-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  background: #fff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card .icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.stat-card .stat-label {
+  font-size: 0.85rem;
+  color: #6c757d;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.stat-card .stat-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #1a1a1a;
+  line-height: 1.2;
+}
+
+/* Admin cards & panels */
+.admin-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  background: #fff;
+}
+
+.admin-card .card-header {
+  background: #fff;
+  border-bottom: 1px solid #eef0f3;
+  padding: 16px 20px;
+  font-weight: 700;
+  border-radius: 12px 12px 0 0;
+}
+
+/* Tables */
+.table-hover tbody tr:hover {
+  background: #fff3f3;
+}
+
+.table th {
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #495057;
+  border-bottom-width: 1px;
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+.table-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #dee2e6;
+}
+
+/* Badges */
+.badge-pending { background: #ffc107; color: #000; }
+.badge-confirmed { background: #0dcaf0; color: #000; }
+.badge-processing { background: #0d6efd; color: #fff; }
+.badge-ready { background: #6610f2; color: #fff; }
+.badge-out-for-delivery { background: #fd7e14; color: #fff; }
+.badge-completed { background: #198754; color: #fff; }
+.badge-cancelled { background: #dc3545; color: #fff; }
+
+/* Form controls */
+.form-control:focus,
+.form-select:focus {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.2);
+}
+
+.btn-admin-primary {
+  background: #dc3545;
+  border-color: #dc3545;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-admin-primary:hover {
+  background: #b02a37;
+  border-color: #b02a37;
+  color: #fff;
+}
+
+/* File upload preview */
+.img-preview {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px dashed #dee2e6;
+  background: #f8f9fa;
+  display: block;
+}
+
+/* Chart containers */
+.chart-container {
+  position: relative;
+  height: 300px;
+  width: 100%;
+}
+
+/* Pagination */
+.page-item.active .page-link {
+  background-color: #dc3545;
+  border-color: #dc3545;
+}
+
+.page-link {
+  color: #dc3545;
+}
+
+/* Mobile backdrop */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 95;
+}
+
+.sidebar-backdrop.show {
+  display: block;
+}
+
+/* Responsive sidebar */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: 0.3s;
+  }
+
+  .sidebar.show {
+    transform: translateX(0);
+  }
+
+  .main-content {
+    margin-left: 0;
+  }
+
+  .admin-navbar .sidebar-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .admin-content-body {
+    padding: 15px;
+  }
+}

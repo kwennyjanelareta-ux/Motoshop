@@ -1,0 +1,1010 @@
+/* ==========================================================================
+   MotoShop - Public Website Stylesheet
+   ========================================================================== */
+
+:root {
+  --primary: #dc3545;
+  --primary-dark: #b02a37;
+  --secondary: #1a1a1a;
+  --dark: #2d2d2d;
+  --gray: #6c757d;
+  --light: #f8f9fa;
+  --white: #ffffff;
+}
+
+/* 1. Base Reset & Typography
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--dark);
+  background-color: var(--light);
+  line-height: 1.6;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--primary-dark);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 2. Navbar
+   ========================================================================== */
+.navbar-motoshop {
+  background-color: var(--secondary);
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  padding: 0.75rem 0;
+}
+
+.navbar-motoshop .navbar-brand {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navbar-motoshop .navbar-brand span,
+.navbar-motoshop .navbar-brand i {
+  color: var(--primary);
+}
+
+.navbar-motoshop .nav-link {
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+  padding: 0.5rem 0.9rem;
+  position: relative;
+  transition: color 0.25s ease;
+}
+
+.navbar-motoshop .nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0.9rem;
+  right: 0.9rem;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+
+.navbar-motoshop .nav-link:hover,
+.navbar-motoshop .nav-link.active {
+  color: var(--white);
+}
+
+.navbar-motoshop .nav-link:hover::after,
+.navbar-motoshop .nav-link.active::after {
+  transform: scaleX(1);
+}
+
+.navbar-motoshop .navbar-search {
+  position: relative;
+  min-width: 240px;
+}
+
+.navbar-motoshop .navbar-search .form-control {
+  background-color: var(--dark);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--white);
+  border-radius: 50px;
+  padding-left: 1rem;
+  padding-right: 2.5rem;
+  font-size: 0.9rem;
+}
+
+.navbar-motoshop .navbar-search .form-control::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.navbar-motoshop .navbar-search .form-control:focus {
+  background-color: var(--dark);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+  color: var(--white);
+}
+
+.navbar-motoshop .navbar-search .btn-search {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 0.25rem 0.6rem;
+}
+
+.navbar-motoshop .navbar-search .btn-search:hover {
+  color: var(--primary);
+}
+
+.cart-btn-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--white);
+  padding: 0.45rem 0.7rem;
+}
+
+.cart-btn-wrapper:hover {
+  color: var(--primary);
+}
+
+.cart-badge,
+.cart-count-badge {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--primary);
+  color: var(--white);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  line-height: 1;
+}
+
+.btn-auth-login {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: var(--white);
+  font-weight: 500;
+  border-radius: 6px;
+  padding: 0.4rem 0.95rem;
+}
+
+.btn-auth-login:hover {
+  border-color: var(--primary);
+  background-color: rgba(220, 53, 69, 0.15);
+  color: var(--white);
+}
+
+.btn-auth-register {
+  background-color: var(--primary);
+  border: 1px solid var(--primary);
+  color: var(--white);
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 0.4rem 0.95rem;
+}
+
+.btn-auth-register:hover {
+  background-color: var(--primary-dark);
+  border-color: var(--primary-dark);
+  color: var(--white);
+}
+
+/* 3. Hero Section
+   ========================================================================== */
+.hero-section {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #000000 0%, var(--secondary) 45%, var(--dark) 100%);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 4rem 0;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 550px;
+  height: 550px;
+  background: radial-gradient(circle, rgba(220, 53, 69, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-title {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--white);
+  margin-bottom: 1.25rem;
+}
+
+.hero-title span {
+  color: var(--primary);
+}
+
+.hero-subtitle {
+  font-size: 1.15rem;
+  color: rgba(255, 255, 255, 0.78);
+  max-width: 580px;
+  margin-bottom: 2rem;
+}
+
+.btn-hero-primary {
+  background-color: var(--primary);
+  border: 2px solid var(--primary);
+  color: var(--white);
+  font-weight: 600;
+  padding: 0.85rem 2rem;
+  border-radius: 8px;
+  transition: all 0.25s ease;
+}
+
+.btn-hero-primary:hover {
+  background-color: var(--primary-dark);
+  border-color: var(--primary-dark);
+  color: var(--white);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(220, 53, 69, 0.35);
+}
+
+.btn-hero-outline {
+  background-color: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  color: var(--white);
+  font-weight: 600;
+  padding: 0.85rem 2rem;
+  border-radius: 8px;
+  transition: all 0.25s ease;
+}
+
+.btn-hero-outline:hover {
+  border-color: var(--primary);
+  background-color: rgba(220, 53, 69, 0.15);
+  color: var(--white);
+}
+
+/* 4. Product Cards
+   ========================================================================== */
+.product-card {
+  background-color: var(--white);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14);
+}
+
+.product-card .product-img-wrap {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--light);
+}
+
+.product-card .card-img-top,
+.product-card .product-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.product-card:hover .card-img-top,
+.product-card:hover .product-img {
+  transform: scale(1.04);
+}
+
+.product-card .sale-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background-color: var(--primary);
+  color: var(--white);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.product-card .card-body {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.product-card .product-category {
+  font-size: 0.78rem;
+  color: var(--gray);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.35rem;
+}
+
+.product-card .product-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 0.5rem;
+  line-height: 1.35;
+}
+
+.product-card .product-title a {
+  color: inherit;
+}
+
+.product-card .product-title a:hover {
+  color: var(--primary);
+}
+
+.btn-add-cart {
+  background-color: var(--primary);
+  border: none;
+  color: var(--white);
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  width: 100%;
+  margin-top: auto;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-add-cart:hover {
+  background-color: var(--primary-dark);
+  color: var(--white);
+}
+
+.btn-add-cart:disabled {
+  background-color: var(--gray);
+  cursor: not-allowed;
+}
+
+/* 5. Category Cards
+   ========================================================================== */
+.category-card {
+  background-color: var(--secondary);
+  color: var(--white);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  display: block;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  height: 100%;
+}
+
+.category-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-4px);
+  box-shadow: 0 10px 22px rgba(220, 53, 69, 0.2);
+  color: var(--white);
+}
+
+.category-card .category-icon {
+  font-size: 2.25rem;
+  color: var(--primary);
+  margin-bottom: 0.85rem;
+  display: inline-block;
+}
+
+.category-card .category-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.category-card .category-count {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* 6. Brand Logos
+   ========================================================================== */
+.brand-logo-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: var(--white);
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.brand-logo {
+  max-height: 60px;
+  width: auto;
+  filter: grayscale(100%);
+  opacity: 0.7;
+  transition: filter 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+}
+
+.brand-logo:hover,
+.brand-logo-item:hover .brand-logo {
+  filter: grayscale(0%);
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+/* 7. Section Titles
+   ========================================================================== */
+.section-title {
+  font-weight: 800;
+  color: var(--secondary);
+  border-left: 4px solid var(--primary);
+  padding-left: 0.9rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.25;
+}
+
+.section-title-light {
+  color: var(--white);
+}
+
+/* 8. Cart Page
+   ========================================================================== */
+.cart-table {
+  background-color: var(--white);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.cart-table thead th {
+  background-color: var(--secondary);
+  color: var(--white);
+  font-weight: 600;
+  border: none;
+  padding: 0.9rem 1rem;
+}
+
+.cart-table.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: rgba(248, 249, 250, 0.75);
+}
+
+.cart-table td {
+  vertical-align: middle;
+  padding: 0.9rem 1rem;
+}
+
+.cart-item-img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.qty-control {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: var(--white);
+}
+
+.qty-control .qty-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background-color: var(--light);
+  color: var(--dark);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.qty-control .qty-btn:hover {
+  background-color: var(--primary);
+  color: var(--white);
+}
+
+.qty-control .qty-input {
+  width: 48px;
+  height: 34px;
+  border: none;
+  border-left: 1px solid #dee2e6;
+  border-right: 1px solid #dee2e6;
+  text-align: center;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.qty-control .qty-input:focus {
+  outline: none;
+}
+
+.btn-remove-cart {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.btn-remove-cart:hover {
+  background-color: var(--primary-dark);
+  border-color: var(--primary-dark);
+  color: var(--white);
+}
+
+/* 9. Checkout Form
+   ========================================================================== */
+.checkout-card {
+  background-color: var(--white);
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  padding: 1.75rem;
+}
+
+.checkout-card .form-label {
+  font-weight: 600;
+  color: var(--dark);
+  margin-bottom: 0.4rem;
+}
+
+.checkout-card .form-control,
+.checkout-card .form-select {
+  border-radius: 8px;
+  border: 1px solid #ced4da;
+  padding: 0.65rem 0.9rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.checkout-card .form-control:focus,
+.checkout-card .form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.2);
+}
+
+/* 10. Order Timeline (Vertical Stepper)
+   ========================================================================== */
+.order-timeline {
+  position: relative;
+  padding-left: 2rem;
+  list-style: none;
+  margin: 0;
+}
+
+.order-timeline::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background-color: #dee2e6;
+}
+
+.order-timeline-item {
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+
+.order-timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.order-timeline-dot {
+  position: absolute;
+  left: -2rem;
+  top: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--gray);
+  border: 3px solid var(--white);
+  box-shadow: 0 0 0 2px #dee2e6;
+}
+
+.order-timeline-item.status-pending .order-timeline-dot { background-color: #ffc107; }
+.order-timeline-item.status-confirmed .order-timeline-dot { background-color: #0dcaf0; }
+.order-timeline-item.status-processing .order-timeline-dot { background-color: #0d6efd; }
+.order-timeline-item.status-ready .order-timeline-dot { background-color: #6610f2; }
+.order-timeline-item.status-out-for-delivery .order-timeline-dot { background-color: #fd7e14; }
+.order-timeline-item.status-completed .order-timeline-dot { background-color: #198754; }
+.order-timeline-item.status-cancelled .order-timeline-dot { background-color: var(--primary); }
+
+.order-timeline-content {
+  background-color: var(--white);
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+/* 11. Auth Pages (Login / Register)
+   ========================================================================== */
+.auth-wrapper {
+  min-height: calc(100vh - 160px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--white);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  border: none;
+}
+
+.auth-card .auth-header {
+  background-color: var(--primary);
+  color: var(--white);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.auth-card .auth-header h3,
+.auth-card .auth-header h4 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.auth-card .auth-body {
+  padding: 1.75rem;
+}
+
+/* 12. Customer Dashboard
+   ========================================================================== */
+.customer-dashboard {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.customer-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background-color: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.customer-sidebar .nav-link {
+  color: var(--dark);
+  padding: 0.85rem 1.25rem;
+  font-weight: 500;
+  border-left: 3px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.customer-sidebar .nav-link:hover,
+.customer-sidebar .nav-link.active {
+  background-color: rgba(220, 53, 69, 0.08);
+  color: var(--primary);
+  border-left-color: var(--primary);
+}
+
+.customer-content {
+  flex: 1;
+  min-width: 0;
+  background-color: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  padding: 1.5rem;
+}
+
+/* 13. Order Status Badges
+   ========================================================================== */
+.badge-pending { background-color: #ffc107; color: #000; }
+.badge-confirmed { background-color: #0dcaf0; color: #000; }
+.badge-processing { background-color: #0d6efd; color: #fff; }
+.badge-ready { background-color: #6610f2; color: #fff; }
+.badge-out-for-delivery { background-color: #fd7e14; color: #fff; }
+.badge-completed { background-color: #198754; color: #fff; }
+.badge-cancelled { background-color: #dc3545; color: #fff; }
+
+/* 14. Toast Notifications
+   ========================================================================== */
+.toast-container-custom,
+#toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 1090;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 360px;
+}
+
+.motoshop-toast {
+  background-color: var(--secondary);
+  color: var(--white);
+  padding: 0.85rem 1.15rem;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  border-left: 4px solid var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  animation: toastSlideIn 0.25s ease forwards;
+}
+
+.motoshop-toast.toast-success { border-left-color: #198754; }
+.motoshop-toast.toast-danger { border-left-color: #dc3545; }
+.motoshop-toast.toast-warning { border-left-color: #ffc107; }
+.motoshop-toast.toast-info { border-left-color: #0dcaf0; }
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 15. Pagination
+   ========================================================================== */
+.pagination-motoshop .page-link,
+.pagination .page-link {
+  color: var(--dark);
+  border-color: #dee2e6;
+  font-weight: 500;
+}
+
+.pagination-motoshop .page-link:hover,
+.pagination .page-link:hover {
+  color: var(--primary);
+  background-color: rgba(220, 53, 69, 0.08);
+  border-color: var(--primary);
+}
+
+.pagination-motoshop .page-item.active .page-link,
+.pagination .page-item.active .page-link {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+}
+
+/* 16. Footer
+   ========================================================================== */
+.footer-motoshop {
+  background-color: var(--secondary);
+  color: rgba(255, 255, 255, 0.78);
+  padding: 3.5rem 0 1.5rem;
+  margin-top: 4rem;
+}
+
+.footer-motoshop .footer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.footer-motoshop h5 {
+  color: var(--white);
+  font-weight: 700;
+  margin-bottom: 1rem;
+  border-left: 3px solid var(--primary);
+  padding-left: 0.65rem;
+}
+
+.footer-motoshop ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-motoshop ul li {
+  margin-bottom: 0.5rem;
+}
+
+.footer-motoshop a {
+  color: var(--white);
+  opacity: 0.82;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.footer-motoshop a:hover {
+  color: var(--primary);
+  opacity: 1;
+}
+
+.footer-motoshop .footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* 17. Price Display
+   ========================================================================== */
+.price-display {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.price-current,
+.price-sale {
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+.price-original {
+  color: var(--gray);
+  text-decoration: line-through;
+  font-size: 0.9rem;
+}
+
+/* 19. Breadcrumbs
+   ========================================================================== */
+.breadcrumb-motoshop,
+.breadcrumb {
+  background-color: transparent;
+  padding: 0.65rem 0;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+}
+
+.breadcrumb-motoshop .breadcrumb-item a,
+.breadcrumb .breadcrumb-item a {
+  color: var(--gray);
+  font-weight: 500;
+}
+
+.breadcrumb-motoshop .breadcrumb-item a:hover,
+.breadcrumb .breadcrumb-item a:hover {
+  color: var(--primary);
+}
+
+.breadcrumb-motoshop .breadcrumb-item.active,
+.breadcrumb .breadcrumb-item.active {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* 20. Product Detail Gallery & Quantity Selector
+   ========================================================================== */
+.product-gallery-main {
+  background-color: var(--white);
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  margin-bottom: 0.85rem;
+}
+
+.product-gallery-main img {
+  width: 100%;
+  height: 420px;
+  object-fit: cover;
+  display: block;
+}
+
+.product-gallery-thumbs {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.product-gallery-thumb {
+  width: 78px;
+  height: 78px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #dee2e6;
+  cursor: pointer;
+  padding: 0;
+  background: var(--white);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.product-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.product-gallery-thumb:hover,
+.product-gallery-thumb.active {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+/* 18. Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 991.98px) {
+  .navbar-motoshop .navbar-collapse {
+    background-color: var(--secondary);
+    padding: 1rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 0.75rem;
+  }
+
+  .navbar-motoshop .navbar-search {
+    margin: 0.75rem 0;
+    width: 100%;
+  }
+
+  .customer-dashboard {
+    flex-direction: column;
+  }
+
+  .customer-sidebar {
+    width: 100%;
+  }
+
+  .footer-motoshop .footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .hero-section {
+    min-height: 85vh;
+    text-align: center;
+  }
+
+  .hero-subtitle {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .product-grid-col {
+    width: 100%;
+  }
+
+  .product-gallery-main img {
+    height: 300px;
+  }
+
+  #toast-container,
+  .toast-container-custom {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    max-width: none;
+  }
+}

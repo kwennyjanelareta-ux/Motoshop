@@ -1,0 +1,20 @@
+# Local secrets / environment overrides
+config/database.local.php
+
+# Runtime logs and temp files
+logs/
+*.log
+*.tmp
+
+# Uploaded user content (keep the folder, ignore the files)
+uploads/**/*.jpg
+uploads/**/*.jpeg
+uploads/**/*.png
+uploads/**/*.gif
+uploads/**/*.webp
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
