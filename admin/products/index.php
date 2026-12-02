@@ -51,7 +51,7 @@ try {
     $stmt->execute($params);
     $products = $stmt->fetchAll();
 } catch (PDOException $e) {
-    flash('Error loading products: ' . $e->getMessage(), 'error');
+    flash('Error loading products: ' . safeErrorMessage($e), 'error');
 }
 
 require_once __DIR__ . '/../includes/header.php';

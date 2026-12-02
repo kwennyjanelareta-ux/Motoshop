@@ -42,7 +42,7 @@ try {
 
     logActivity($pdo, (int)$_SESSION['user_id'], 'delete_cashier', "Deleted/deactivated cashier #{$id} ({$cashier['name']})");
 } catch (PDOException $e) {
-    flash('Error removing cashier: ' . $e->getMessage(), 'error');
+    flash('Error removing cashier: ' . safeErrorMessage($e), 'error');
 }
 
 redirect(SITE_URL . '/admin/cashiers/index.php');

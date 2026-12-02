@@ -42,7 +42,7 @@ try {
     logActivity($pdo, (int)$_SESSION['user_id'], 'delete_brand', "Deleted brand #{$id} ({$brand['name']})");
     flash("Brand '{$brand['name']}' deleted.", 'success');
 } catch (PDOException $e) {
-    flash('Error deleting brand: ' . $e->getMessage(), 'error');
+    flash('Error deleting brand: ' . safeErrorMessage($e), 'error');
 }
 
 redirect(SITE_URL . '/admin/brands/index.php');

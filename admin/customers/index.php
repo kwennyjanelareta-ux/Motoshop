@@ -19,7 +19,7 @@ try {
         ORDER BY u.created_at DESC
     ")->fetchAll();
 } catch (PDOException $e) {
-    flash('Error loading customers: ' . $e->getMessage(), 'error');
+    flash('Error loading customers: ' . safeErrorMessage($e), 'error');
 }
 
 require_once __DIR__ . '/../includes/header.php';

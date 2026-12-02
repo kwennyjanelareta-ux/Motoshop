@@ -41,23 +41,65 @@ if (!defined('SITE_NAME'))   define('SITE_NAME', 'Moto Parts Shop');
 if (!defined('UPLOAD_PATH')) define('UPLOAD_PATH', __DIR__ . '/../uploads/');
 if (!defined('UPLOAD_URL'))  define('UPLOAD_URL', SITE_URL . '/uploads/');
 
-try {
-    $pdo = new PDO(
-        "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET,
-        DB_USER,
-        DB_PASS,
-        [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-        ]
-    );
-} catch (PDOException $e) {
-    // Never expose credentials or SQL details to the client.
-    error_log('Database connection failed: ' . $e->getMessage());
-    http_response_code(503);
-    if (defined('APP_ENV') && APP_ENV === 'development') {
-        die('Database connection failed: ' . $e->getMessage());
+// Detect placeholder credentials that ship with the repo.
+$placeholderValues = [
+    '', 'sqlXXX.infinityfree.com', 'if0_XXXXXXXX', 'if0_XXXXXXXX_motoshop',
+    'YOUR_VPANEL_PASSWORD', 'YOUR_REAL_PASSWORD', 'your-real-password', 'change-me',
+];
+$dbLooksConfigured = !in_array(DB_HOST, $placeholderValues, true)
+    && !in_array(DB_USER, $placeholderValues, true)
+    && !in_array(DB_PASS, $placeholderValues, true)
+    && !in_array(DB_NAME, $placeholderValues, true);
+
+$pdo = null;
+$dbConnectionError = null;
+$dbExceptionMessage = null;
+
+if (!$dbLooksConfigured && !$isLocalhost) {
+    $dbConnectionError = 'Database credentials are not configured yet.';
+} else {
+    try {
+        $pdo = new PDO(
+            "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET,
+            DB_USER,
+            DB_PASS,
+            [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+            ]
+        );
+    } catch (PDOException $e) {
+        // Never expose credentials or SQL details to the client.
+        $dbExceptionMessage = $e->getMessage();
+        error_log('Database connection failed: ' . $dbExceptionMessage);
+        $dbConnectionError = 'Database connection failed.';
     }
-    die('Service temporarily unavailable. Please try again later.');
+}
+
+if ($pdo === null) {
+    http_response_code(503);
+    $showDetails = defined('APP_ENV') && APP_ENV === 'development';
+    $hostLabel = htmlspecialchars($_SERVER['HTTP_HOST'] ?? 'your-domain', ENT_QUOTES, 'UTF-8');
+    $reason = htmlspecialchars($dbConnectionError ?? 'Service unavailable.', ENT_QUOTES, 'UTF-8');
+    $detail = $showDetails
+        ? '<pre style="white-space:pre-wrap;background:#111;color:#f8f8f2;padding:12px;border-radius:8px;">'
+            . htmlspecialchars($dbExceptionMessage ?? $dbConnectionError ?? 'Unknown error', ENT_QUOTES, 'UTF-8')
+            . '</pre>'
+        : '';
+    die('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<title>MotoShop Setup</title></head><body style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6f7fb;margin:0;padding:24px;">'
+        . '<div style="max-width:760px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.04);">'
+        . '<h1 style="margin:0 0 8px;font-size:28px;color:#111827;">MotoShop needs database setup</h1>'
+        . '<p style="margin:0 0 16px;color:#4b5563;">' . $reason . ' The site files are deployed, but PHP cannot open the MySQL database.</p>'
+        . $detail
+        . '<ol style="line-height:1.7;color:#111827;padding-left:20px;">'
+        . '<li>In InfinityFree/vPanel, open <strong>MySQL Databases</strong> and copy the MySQL Host, Database Name, Username, and Password.</li>'
+        . '<li>In File Manager, create <strong>/htdocs/config/database.local.php</strong> (copy from <code>config/database.local.example.php</code>).</li>'
+        . '<li>Set <code>DB_HOST</code>, <code>DB_USER</code>, <code>DB_PASS</code>, <code>DB_NAME</code>. For <strong>' . $hostLabel . '</strong>, you can also set <code>SITE_URL</code>.</li>'
+        . '<li>Open phpMyAdmin, select your InfinityFree database, then import <strong>database/motoshop_infinityfree.sql</strong>. Do <em>not</em> import <code>motoshop.sql</code>.</li>'
+        . '<li>Reload this page. After login, change the default admin/cashier/customer passwords.</li>'
+        . '</ol>'
+        . '<p style="margin:16px 0 0;color:#6b7280;font-size:14px;">This message hides credentials and SQL details for safety. Check hosting error logs for the exact database error.</p>'
+        . '</div></body></html>');
 }

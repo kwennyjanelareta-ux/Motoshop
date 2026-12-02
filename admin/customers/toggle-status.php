@@ -34,7 +34,7 @@ try {
     logActivity($pdo, (int)$_SESSION['user_id'], 'toggle_customer_status', "Customer #{$id} ({$customer['name']}) set to {$newStatus}");
     flash("Customer '{$customer['name']}' is now {$newStatus}.", 'success');
 } catch (PDOException $e) {
-    flash('Error updating customer status: ' . $e->getMessage(), 'error');
+    flash('Error updating customer status: ' . safeErrorMessage($e), 'error');
 }
 
 if (($_POST['redirect'] ?? '') === 'view') {

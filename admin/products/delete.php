@@ -46,7 +46,7 @@ try {
 
     logActivity($pdo, (int)$_SESSION['user_id'], 'delete_product', "Deleted product #{$id} ({$product['product_code']})");
 } catch (PDOException $e) {
-    flash('Error deleting product: ' . $e->getMessage(), 'error');
+    flash('Error deleting product: ' . safeErrorMessage($e), 'error');
 }
 
 redirect(SITE_URL . '/admin/products/index.php');

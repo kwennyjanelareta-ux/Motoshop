@@ -68,7 +68,7 @@ try {
 
     flash("Order status updated to " . ucwords(str_replace('_', ' ', $newStatus)) . ".", 'success');
 } catch (PDOException $e) {
-    flash('Error updating order status: ' . $e->getMessage(), 'error');
+    flash('Error updating order status: ' . safeErrorMessage($e), 'error');
 }
 
 redirect(SITE_URL . '/admin/orders/view.php?id=' . $orderId);

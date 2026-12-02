@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect(SITE_URL . '/admin/brands/index.php');
         } catch (PDOException $e) {
             if ($uploadedNew) deleteImage(UPLOAD_PATH . 'brands/' . $newLogo);
-            $errors[] = 'Database error: ' . $e->getMessage();
+            $errors[] = 'Database error: ' . safeErrorMessage($e);
         }
     }
 }

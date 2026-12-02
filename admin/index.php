@@ -89,7 +89,7 @@ try {
         LIMIT 10
     ")->fetchAll();
 } catch (PDOException $e) {
-    flash('Error loading dashboard data: ' . $e->getMessage(), 'error');
+    flash('Error loading dashboard data: ' . safeErrorMessage($e), 'error');
 }
 
 require_once __DIR__ . '/includes/header.php';

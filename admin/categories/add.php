@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect(SITE_URL . '/admin/categories/index.php');
         } catch (PDOException $e) {
             if ($imageFilename) deleteImage(UPLOAD_PATH . 'categories/' . $imageFilename);
-            $errors[] = 'Database error: ' . $e->getMessage();
+            $errors[] = 'Database error: ' . safeErrorMessage($e);
         }
     }
 }

@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         logActivity($pdo, (int)$_SESSION['user_id'], 'update_settings', 'Updated store and payment settings');
         flash('Settings saved successfully!', 'success');
     } catch (PDOException $e) {
-        flash('Error saving settings: ' . $e->getMessage(), 'error');
+        flash('Error saving settings: ' . safeErrorMessage($e), 'error');
     }
 
     redirect(SITE_URL . '/admin/settings/index.php');

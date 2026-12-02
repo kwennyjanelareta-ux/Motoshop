@@ -3,15 +3,22 @@
 -- Database: motoshop_db
 -- Engine: InnoDB | Charset: utf8mb4 | Collation: utf8mb4_unicode_ci
 -- ============================================================
+--
+-- INFINITYFREE / SHARED HOSTING IMPORT FILE
+--
+-- 1. In phpMyAdmin, click your InfinityFree database first.
+-- 2. Open the Import tab and choose this file.
+-- 3. Do NOT import database/motoshop.sql on shared hosting: that file
+--    contains DROP DATABASE / CREATE DATABASE / USE and will fail there.
+-- 4. This file only creates tables and seed rows in the selected database.
+-- 5. Change the default account passwords after the site is live.
+-- ============================================================
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET time_zone = "+08:00";
 SET NAMES utf8mb4;
 SET CHARACTER SET utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
-
--- ============================================================
--- ============================================================
 
 
 -- ============================================================

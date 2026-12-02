@@ -75,6 +75,6 @@ try {
     redirect(SITE_URL . '/admin/orders/view.php?id=' . (int)$payment['order_id']);
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    flash('Error processing payment verification: ' . $e->getMessage(), 'error');
+    flash('Error processing payment verification: ' . safeErrorMessage($e), 'error');
     redirect(SITE_URL . '/admin/orders/index.php');
 }

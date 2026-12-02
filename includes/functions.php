@@ -27,6 +27,18 @@ function redirect(string $url): void {
     exit;
 }
 
+/**
+ * Log the real exception and return a safe message for the browser.
+ * Development keeps details visible; production never leaks SQL/credentials.
+ */
+function safeErrorMessage(Throwable $e): string {
+    error_log('MotoShop error: ' . $e->getMessage());
+    if (defined('APP_ENV') && APP_ENV === 'development') {
+        return $e->getMessage();
+    }
+    return 'Please try again or contact support.';
+}
+
 // ─── Flash messages ───────────────────────────────────────────────────────
 function flash(string $message, string $type = 'success'): void {
     $_SESSION['flash'] = ['message' => $message, 'type' => $type];

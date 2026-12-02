@@ -52,7 +52,7 @@ try {
     }
     $avgOrder = $orderCount > 0 ? ($totalRevenue / $orderCount) : 0.0;
 } catch (PDOException $e) {
-    flash('Error generating sales report: ' . $e->getMessage(), 'error');
+    flash('Error generating sales report: ' . safeErrorMessage($e), 'error');
 }
 
 // Export CSV handler

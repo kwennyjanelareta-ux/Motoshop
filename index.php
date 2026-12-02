@@ -504,10 +504,5 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<script>
-const SITE_URL = <?= json_encode(SITE_URL) ?>;
-const CSRF_TOKEN = <?= json_encode(generateCSRFToken()) ?>;
-</script>
-
 <div class="container"><!-- Reopen container for footer.php -->
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

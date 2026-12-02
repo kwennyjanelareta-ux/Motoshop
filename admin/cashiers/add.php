@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('Cashier account created successfully!', 'success');
             redirect(SITE_URL . '/admin/cashiers/index.php');
         } catch (PDOException $e) {
-            $errors[] = 'Database error: ' . $e->getMessage();
+            $errors[] = 'Database error: ' . safeErrorMessage($e);
         }
     }
 }

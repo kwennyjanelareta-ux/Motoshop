@@ -135,7 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($uploadedNew) {
                 deleteImage(UPLOAD_PATH . 'products/' . $newImage);
             }
-            $errors[] = 'Database error: ' . $e->getMessage();
+            $errors[] = 'Database error: ' . safeErrorMessage($e);
         }
     }
 }

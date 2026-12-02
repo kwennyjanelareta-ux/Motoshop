@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect(SITE_URL . '/admin/brands/index.php');
         } catch (PDOException $e) {
             if ($logoFilename) deleteImage(UPLOAD_PATH . 'brands/' . $logoFilename);
-            $errors[] = 'Database error: ' . $e->getMessage();
+            $errors[] = 'Database error: ' . safeErrorMessage($e);
         }
     }
 }

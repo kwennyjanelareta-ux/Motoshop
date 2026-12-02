@@ -60,7 +60,7 @@ try {
     $stmt->execute();
     $orders = $stmt->fetchAll();
 } catch (PDOException $e) {
-    flash('Error loading orders: ' . $e->getMessage(), 'error');
+    flash('Error loading orders: ' . safeErrorMessage($e), 'error');
 }
 
 require_once __DIR__ . '/../includes/header.php';

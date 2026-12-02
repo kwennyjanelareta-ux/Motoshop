@@ -58,6 +58,21 @@ function updateCartBadge(count) {
     document.querySelectorAll('.cart-count').forEach(el => {
         el.textContent = count;
     });
+
+    // Header cart icon uses a badge rather than .cart-count.
+    const cartLink = document.querySelector('a[title="Cart"]');
+    if (!cartLink) return;
+
+    let badge = cartLink.querySelector('.badge');
+    if (!badge && count > 0) {
+        badge = document.createElement('span');
+        badge.className = 'badge rounded-pill';
+        cartLink.appendChild(badge);
+    }
+    if (badge) {
+        badge.textContent = count;
+        if (count <= 0) badge.remove();
+    }
 }
 
 /**

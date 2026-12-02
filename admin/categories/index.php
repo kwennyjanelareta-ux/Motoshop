@@ -16,7 +16,7 @@ try {
         ORDER BY c.name ASC
     ")->fetchAll();
 } catch (PDOException $e) {
-    flash('Error loading categories: ' . $e->getMessage(), 'error');
+    flash('Error loading categories: ' . safeErrorMessage($e), 'error');
 }
 
 require_once __DIR__ . '/../includes/header.php';

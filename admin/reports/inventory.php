@@ -20,7 +20,7 @@ try {
         ORDER BY p.stock ASC, p.name ASC
     ")->fetchAll();
 } catch (PDOException $e) {
-    flash('Error loading inventory report: ' . $e->getMessage(), 'error');
+    flash('Error loading inventory report: ' . safeErrorMessage($e), 'error');
 }
 
 require_once __DIR__ . '/../includes/header.php';

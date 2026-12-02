@@ -3,6 +3,12 @@
 -- Database: motoshop_db
 -- Engine: InnoDB | Charset: utf8mb4 | Collation: utf8mb4_unicode_ci
 -- ============================================================
+--
+-- LOCAL XAMPP ONLY.
+-- This file contains DROP DATABASE / CREATE DATABASE / USE.
+-- InfinityFree and most shared hosts block those statements.
+-- For live hosting import: database/motoshop_infinityfree.sql
+-- ============================================================
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET time_zone = "+08:00";

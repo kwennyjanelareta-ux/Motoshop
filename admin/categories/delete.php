@@ -42,7 +42,7 @@ try {
     logActivity($pdo, (int)$_SESSION['user_id'], 'delete_category', "Deleted category #{$id} ({$category['name']})");
     flash("Category '{$category['name']}' deleted.", 'success');
 } catch (PDOException $e) {
-    flash('Error deleting category: ' . $e->getMessage(), 'error');
+    flash('Error deleting category: ' . safeErrorMessage($e), 'error');
 }
 
 redirect(SITE_URL . '/admin/categories/index.php');

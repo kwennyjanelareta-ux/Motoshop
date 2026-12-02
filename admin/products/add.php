@@ -10,7 +10,7 @@ try {
     $categories = $pdo->query("SELECT id, name FROM categories WHERE status = 'active' ORDER BY name ASC")->fetchAll();
     $brands     = $pdo->query("SELECT id, name FROM brands WHERE status = 'active' ORDER BY name ASC")->fetchAll();
 } catch (PDOException $e) {
-    flash('Error loading categories/brands: ' . $e->getMessage(), 'error');
+    flash('Error loading categories/brands: ' . safeErrorMessage($e), 'error');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -115,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($imageFilename) {
                 deleteImage(UPLOAD_PATH . 'products/' . $imageFilename);
             }
-            $errors[] = 'Database error: ' . $e->getMessage();
+            $errors[] = 'Database error: ' . safeErrorMessage($e);
         }
     }
 }
