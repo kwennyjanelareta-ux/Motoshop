@@ -87,19 +87,33 @@ if ($pdo === null) {
             . htmlspecialchars($dbExceptionMessage ?? $dbConnectionError ?? 'Unknown error', ENT_QUOTES, 'UTF-8')
             . '</pre>'
         : '';
+
+    $steps = $isLocalhost
+        ? [
+            'Start <strong>Apache</strong> and <strong>MySQL</strong> in the XAMPP Control Panel.',
+            'Open <a href="http://localhost/phpmyadmin">phpMyAdmin</a> and import <strong>database/motoshop.sql</strong>.',
+            'Local defaults: host <code>localhost</code>, user <code>root</code>, empty password, database <code>motoshop_db</code>.',
+            'Reload this page. If you changed local credentials, create <code>config/database.local.php</code> with those values.',
+        ]
+        : [
+            'In InfinityFree/vPanel, open <strong>MySQL Databases</strong> and copy the MySQL Host, Database Name, Username, and Password.',
+            'In File Manager, create <strong>/htdocs/config/database.local.php</strong> (copy from <code>config/database.local.example.php</code>).',
+            'Set <code>DB_HOST</code>, <code>DB_USER</code>, <code>DB_PASS</code>, <code>DB_NAME</code>. For <strong>' . $hostLabel . '</strong>, also set <code>SITE_URL</code>.',
+            'Open phpMyAdmin, select your InfinityFree database, then import <strong>database/motoshop_infinityfree.sql</strong>. Do <em>not</em> import <code>motoshop.sql</code>.',
+            'Reload this page. After login, change the default admin/cashier/customer passwords.',
+        ];
+    $stepsHtml = '';
+    foreach ($steps as $step) {
+        $stepsHtml .= '<li>' . $step . '</li>';
+    }
+
     die('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<title>MotoShop Setup</title></head><body style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6f7fb;margin:0;padding:24px;">'
         . '<div style="max-width:760px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.04);">'
         . '<h1 style="margin:0 0 8px;font-size:28px;color:#111827;">MotoShop needs database setup</h1>'
         . '<p style="margin:0 0 16px;color:#4b5563;">' . $reason . ' The site files are deployed, but PHP cannot open the MySQL database.</p>'
         . $detail
-        . '<ol style="line-height:1.7;color:#111827;padding-left:20px;">'
-        . '<li>In InfinityFree/vPanel, open <strong>MySQL Databases</strong> and copy the MySQL Host, Database Name, Username, and Password.</li>'
-        . '<li>In File Manager, create <strong>/htdocs/config/database.local.php</strong> (copy from <code>config/database.local.example.php</code>).</li>'
-        . '<li>Set <code>DB_HOST</code>, <code>DB_USER</code>, <code>DB_PASS</code>, <code>DB_NAME</code>. For <strong>' . $hostLabel . '</strong>, you can also set <code>SITE_URL</code>.</li>'
-        . '<li>Open phpMyAdmin, select your InfinityFree database, then import <strong>database/motoshop_infinityfree.sql</strong>. Do <em>not</em> import <code>motoshop.sql</code>.</li>'
-        . '<li>Reload this page. After login, change the default admin/cashier/customer passwords.</li>'
-        . '</ol>'
-        . '<p style="margin:16px 0 0;color:#6b7280;font-size:14px;">This message hides credentials and SQL details for safety. Check hosting error logs for the exact database error.</p>'
+        . '<ol style="line-height:1.7;color:#111827;padding-left:20px;">' . $stepsHtml . '</ol>'
+        . '<p style="margin:16px 0 0;color:#6b7280;font-size:14px;">This message hides credentials and SQL details for safety. Check the server error log for the exact database error.</p>'
         . '</div></body></html>');
 }
