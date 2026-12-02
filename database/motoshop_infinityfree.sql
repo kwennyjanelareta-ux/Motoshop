@@ -445,7 +445,7 @@ INSERT INTO `settings` (`key`, `value`, `description`) VALUES
 ('gcash_name',      'Moto Parts Shop',                              'GCash account holder name'),
 ('gcash_number',    '09123456789',                                  'GCash mobile number'),
 ('gcash_qr',        '',                                             'GCash QR code image path'),
-('currency_symbol', 'â‚±',                                            'Currency symbol displayed across the site'),
+('currency_symbol', '₱',                                            'Currency symbol displayed across the site'),
 ('shipping_fee',    '150.00',                                       'Default flat shipping fee'),
 ('tax_rate',        '0',                                            'Tax rate percentage'),
 ('cod_enabled',     '1',                                            'Enable Cash on Delivery (1=enabled, 0=disabled)');
