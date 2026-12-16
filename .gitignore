@@ -18,3 +18,9 @@ uploads/**/*.webp
 Thumbs.db
 .idea/
 .vscode/
+
+# Local env secrets
+.env
+.env.*
+!.env.example
+
