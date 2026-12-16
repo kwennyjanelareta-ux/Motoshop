@@ -1,4 +1,7 @@
 <?php
+if (ob_get_level() === 0) {
+    ob_start();
+}
 // ─── Environment detection ─────────────────────────────────────────────────
 $hostOnly       = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? 'localhost')[0]);
 $isLocalRequest = in_array($hostOnly, ['localhost', '127.0.0.1', '::1'], true);
@@ -55,7 +58,7 @@ if (APP_ENV === 'development') {
 }
 
 // ─── Timezone ──────────────────────────────────────────────────────────────
-date_default_timezone_set('Asia/Manila');
+date_default_timezone_set(function_exists('envValue') ? envValue('TIMEZONE', 'Asia/Manila') : 'Asia/Manila');
 
 // ─── Auto-load database config ─────────────────────────────────────────────
 require_once CONFIG_PATH . '/database.php';

@@ -43,6 +43,9 @@
         if (document.querySelector('.modal.show')) {
             return;
         }
+        if (document.querySelector('.prod-checkbox:checked')) {
+            return;
+        }
 
         remaining--;
         if (remaining <= 0) {

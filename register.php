@@ -52,58 +52,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         try {
+            $requireRegOtp = isSmtpConfigured($pdo);
+            $initialStatus = $requireRegOtp ? 'inactive' : 'active';
+
             $hash = password_hash($password, PASSWORD_DEFAULT);
             $stmt = $pdo->prepare(
                 "INSERT INTO users (name, email, password, phone, role, status, created_at, updated_at)
-                 VALUES (:name, :email, :password, :phone, 'customer', 'active', NOW(), NOW())"
+                 VALUES (:name, :email, :password, :phone, 'customer', :status, NOW(), NOW())"
             );
             $stmt->execute([
                 ':name'     => $form['name'],
                 ':email'    => $form['email'],
                 ':password' => $hash,
                 ':phone'    => $form['phone'],
+                ':status'   => $initialStatus,
             ]);
             $newUserId = (int)$pdo->lastInsertId();
 
-            // Auto-login newly registered customer
-            session_regenerate_id(true);
-            $_SESSION['user_id']     = $newUserId;
-            $_SESSION['user_name']   = $form['name'];
-            $_SESSION['user_email']  = $form['email'];
-            $_SESSION['user_role']   = ROLE_CUSTOMER;
-            $_SESSION['user_avatar'] = '';
-            $_SESSION['logged_in']   = true;
-            $_SESSION['login_time']  = time();
+            if ($requireRegOtp) {
+                $otpRes = createEmailOtp($pdo, $newUserId, $form['email'], 'register');
+                $errMsg = null;
+                $sent   = $otpRes['success'] && sendOtpEmail($pdo, ['id' => $newUserId, 'name' => $form['name'], 'email' => $form['email']], $otpRes['otp'], 'register', $errMsg);
 
-            logActivity($pdo, $newUserId, 'register', 'Customer registered');
-            sendNotification($pdo, $newUserId, 'Welcome to MotoShop!', 'Your customer account has been created successfully.', 'success', SITE_URL . '/products.php');
-            notifyAdmins($pdo, 'New Customer Registered', $form['name'] . ' (' . $form['email'] . ') created a new account.', 'info', SITE_URL . '/admin/customers/view.php?id=' . $newUserId);
+                if (!$sent) {
+                    // Roll back unverified user so they can retry cleanly
+                    $pdo->prepare("DELETE FROM users WHERE id = ?")->execute([$newUserId]);
+                    $errors[] = 'Unable to send verification OTP email: ' . ($errMsg ?? 'SMTP error');
+                } else {
+                    $_SESSION['pending_otp_user'] = [
+                        'id'        => $newUserId,
+                        'name'      => $form['name'],
+                        'email'     => $form['email'],
+                        'role'      => ROLE_CUSTOMER,
+                        'avatar'    => '',
+                        'purpose'   => 'register',
+                        'remember'  => false,
+                        'redirect'  => '',
+                        'guest_sid' => session_id(),
+                    ];
+                    logActivity($pdo, $newUserId, 'register_otp_sent', 'Registration OTP sent to ' . $form['email']);
+                    flash('Registration almost complete! Please enter the 6-digit OTP sent to your email.', 'info');
+                    redirect(SITE_URL . '/verify-otp.php');
+                }
+            } else {
+                // Auto-login newly registered customer (when SMTP is not yet configured)
+                session_regenerate_id(true);
+                $_SESSION['user_id']     = $newUserId;
+                $_SESSION['user_name']   = $form['name'];
+                $_SESSION['user_email']  = $form['email'];
+                $_SESSION['user_role']   = ROLE_CUSTOMER;
+                $_SESSION['user_avatar'] = '';
+                $_SESSION['logged_in']   = true;
+                $_SESSION['login_time']  = time();
 
-            sendAccountNotificationEmail(
-                $pdo,
-                ['id' => $newUserId, 'name' => $form['name'], 'email' => $form['email']],
-                'Welcome to MotoShop — Registration Successful',
-                'Your customer account has been registered and activated. You can now browse parts, add to cart, and place orders online.',
-                SITE_URL . '/products.php',
-                'Browse Motorcycle Parts'
-            );
+                logActivity($pdo, $newUserId, 'register', 'Customer registered');
+                sendNotification($pdo, $newUserId, 'Welcome to MotoShop!', 'Your customer account has been created successfully.', 'success', SITE_URL . '/products.php');
+                notifyAdmins($pdo, 'New Customer Registered', $form['name'] . ' (' . $form['email'] . ') created a new account.', 'info', SITE_URL . '/admin/customers/view.php?id=' . $newUserId);
 
-            $shopEmail = trim(getSetting($pdo, 'shop_email', ''));
-            if ($shopEmail !== '') {
-                $err = null;
-                sendSmtpEmail(
-                    $pdo,
-                    $shopEmail,
-                    'Shop Admin',
-                    'New Customer Registration: ' . $form['name'],
-                    buildEmailTemplate($pdo, 'New Customer Registered', '<p>A new customer registered:</p><p><strong>Name:</strong> ' . htmlspecialchars($form['name'], ENT_QUOTES, 'UTF-8') . '<br><strong>Email:</strong> ' . htmlspecialchars($form['email'], ENT_QUOTES, 'UTF-8') . '<br><strong>Phone:</strong> ' . htmlspecialchars($form['phone'], ENT_QUOTES, 'UTF-8') . '</p>'),
-                    $err,
-                    'admin_new_customer'
-                );
+                flash('Registration successful! Welcome to MotoShop.', 'success');
+                redirect(SITE_URL . '/index.php');
             }
-
-            flash('Registration successful! Welcome to MotoShop.', 'success');
-            redirect(SITE_URL . '/index.php');
         } catch (PDOException $e) {
             $errors[] = 'Registration failed. Please try again.';
         }

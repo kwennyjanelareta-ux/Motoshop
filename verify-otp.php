@@ -11,9 +11,10 @@ if (!$pending || empty($pending['id']) || empty($pending['email'])) {
     redirect(SITE_URL . '/login.php');
 }
 
-$pageTitle = 'Verify Login OTP';
+$pageTitle = 'Verify OTP';
 $userId    = (int)$pending['id'];
 $email     = $pending['email'];
+$purpose   = ($pending['purpose'] ?? 'login') === 'register' ? 'register' : 'login';
 $errors    = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -24,14 +25,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Invalid security token. Please try again.';
     } elseif ($action === 'cancel') {
         unset($_SESSION['pending_otp_user']);
-        redirect(SITE_URL . '/login.php');
+        redirect(SITE_URL . ($purpose === 'register' ? '/register.php' : '/login.php'));
     } elseif ($action === 'resend') {
-        $res = createEmailOtp($pdo, $userId, $email, 'login');
+        $res = createEmailOtp($pdo, $userId, $email, $purpose);
         if (!$res['success']) {
             $errors[] = $res['error'];
         } else {
             $errMsg = null;
-            $sent = sendOtpEmail($pdo, $pending, $res['otp'], 'login', $errMsg);
+            $sent = sendOtpEmail($pdo, $pending, $res['otp'], $purpose, $errMsg);
             if ($sent) {
                 flash('A new 6-digit OTP has been sent to your email.', 'success');
             } else {
@@ -40,11 +41,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } elseif ($action === 'verify') {
         $otpInput = $_POST['otp'] ?? '';
-        $res = verifyEmailOtp($pdo, $userId, $otpInput, 'login');
+        $res = verifyEmailOtp($pdo, $userId, $otpInput, $purpose);
 
         if (!$res['success']) {
             $errors[] = $res['error'];
         } else {
+            // If registration OTP, activate account and send welcome/admin notifications
+            if ($purpose === 'register') {
+                $pdo->prepare("UPDATE users SET status = 'active', updated_at = NOW() WHERE id = ?")->execute([$userId]);
+                logActivity($pdo, $userId, 'register_verified', 'Customer verified account via OTP');
+                sendNotification($pdo, $userId, 'Welcome to MotoShop!', 'Your email is verified and your account is now active.', 'success', SITE_URL . '/products.php');
+                notifyAdmins($pdo, 'New Customer Registered', $pending['name'] . ' (' . $email . ') verified their new account.', 'info', SITE_URL . '/admin/customers/view.php?id=' . $userId);
+                sendAccountNotificationEmail(
+                    $pdo,
+                    $pending,
+                    'Welcome to MotoShop — Account Verified',
+                    'Your email has been verified and your MotoShop customer account is now active.',
+                    SITE_URL . '/products.php',
+                    'Browse Motorcycle Parts'
+                );
+                $shopEmail = trim(getSetting($pdo, 'shop_email', ''));
+                if ($shopEmail !== '') {
+                    $err = null;
+                    sendSmtpEmail(
+                        $pdo,
+                        $shopEmail,
+                        'Shop Admin',
+                        'New Verified Customer: ' . $pending['name'],
+                        buildEmailTemplate($pdo, 'New Customer Verified', '<p>A new customer verified their account:</p><p><strong>Name:</strong> ' . htmlspecialchars($pending['name'], ENT_QUOTES, 'UTF-8') . '<br><strong>Email:</strong> ' . htmlspecialchars($email, ENT_QUOTES, 'UTF-8') . '</p>'),
+                        $err,
+                        'admin_new_customer'
+                    );
+                }
+            }
+
             // OTP verified — complete login session
             session_regenerate_id(true);
             $_SESSION['user_id']     = $userId;
@@ -123,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$cooldownLeft = getOtpResendWaitSeconds($pdo, $email, 'login', 'email_otps');
+$cooldownLeft = getOtpResendWaitSeconds($pdo, $email, $purpose, 'email_otps');
 $maskedEmail  = preg_replace('/(^.).*(@.*$)/', '$1***$2', $email);
 
 include __DIR__ . '/includes/header.php';

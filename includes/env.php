@@ -47,4 +47,9 @@ function envValue(string $key, string $default = ''): string {
     return ($val !== false && $val !== null && $val !== '') ? (string)$val : $default;
 }
 
-loadEnvFile(dirname(__DIR__) . '/.env');
+$envPath = dirname(__DIR__) . '/.env';
+if (is_file($envPath)) {
+    loadEnvFile($envPath);
+} else {
+    loadEnvFile(dirname(__DIR__) . '/.env.example');
+}

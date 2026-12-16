@@ -112,11 +112,28 @@ require_once __DIR__ . '/../includes/header.php';
 
 <!-- Products Table -->
 <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <span class="small text-muted">Selected: <strong id="selectedProductsCount">0</strong></span>
+            <button type="button" class="btn btn-sm btn-danger bulk-action-btn" data-action="delete" disabled>
+                <i class="fas fa-trash me-1"></i>Delete Selected
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-success bulk-action-btn" data-action="activate" disabled>
+                <i class="fas fa-check me-1"></i>Activate
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary bulk-action-btn" data-action="deactivate" disabled>
+                <i class="fas fa-ban me-1"></i>Deactivate
+            </button>
+        </div>
+    </div>
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-hover align-middle datatable">
                 <thead class="table-light">
                     <tr>
+                        <th style="width: 36px;" class="no-sort">
+                            <input type="checkbox" class="form-check-input border-danger" id="selectAllProducts" title="Select All">
+                        </th>
                         <th>Image</th>
                         <th>Code</th>
                         <th>Name</th>
@@ -131,6 +148,9 @@ require_once __DIR__ . '/../includes/header.php';
                 <tbody>
                     <?php foreach ($products as $prod): ?>
                         <tr>
+                            <td>
+                                <input type="checkbox" class="form-check-input border-danger prod-checkbox" value="<?= (int)$prod['id'] ?>">
+                            </td>
                             <td>
                                 <?php if (!empty($prod['image'])): ?>
                                     <img src="<?= UPLOAD_URL . 'products/' . urlencode($prod['image']) ?>"
@@ -199,5 +219,75 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     </div>
 </div>
+
+<form id="bulkActionForm" method="POST" action="<?= SITE_URL ?>/admin/products/bulk-action.php" class="d-none">
+    <?php csrfField(); ?>
+    <input type="hidden" name="bulk_action" id="bulkActionInput" value="">
+    <div id="bulkIdsContainer"></div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const selectAll = document.getElementById('selectAllProducts');
+    const countEl   = document.getElementById('selectedProductsCount');
+    const bulkBtns  = document.querySelectorAll('.bulk-action-btn');
+
+    function getCheckedBoxes() {
+        return Array.from(document.querySelectorAll('.prod-checkbox:checked'));
+    }
+
+    function updateBulkUI() {
+        const checked = getCheckedBoxes();
+        const allBoxes = document.querySelectorAll('.prod-checkbox');
+        if (countEl) countEl.textContent = checked.length;
+        bulkBtns.forEach(btn => btn.disabled = checked.length === 0);
+        if (selectAll && allBoxes.length > 0) {
+            selectAll.checked = checked.length === allBoxes.length;
+        }
+    }
+
+    if (selectAll) {
+        selectAll.addEventListener('change', function () {
+            document.querySelectorAll('.prod-checkbox').forEach(cb => {
+                cb.checked = selectAll.checked;
+            });
+            updateBulkUI();
+        });
+    }
+
+    document.addEventListener('change', function (e) {
+        if (e.target.classList.contains('prod-checkbox')) {
+            updateBulkUI();
+        }
+    });
+
+    bulkBtns.forEach(btn => {
+        btn.addEventListener('click', function () {
+            const action  = this.dataset.action;
+            const checked = getCheckedBoxes();
+            if (checked.length === 0) return;
+
+            if (action === 'delete' && !confirm('Delete ' + checked.length + ' selected product(s)?')) {
+                return;
+            }
+            if (action !== 'delete' && !confirm('Apply "' + action + '" to ' + checked.length + ' selected product(s)?')) {
+                return;
+            }
+
+            document.getElementById('bulkActionInput').value = action;
+            const container = document.getElementById('bulkIdsContainer');
+            container.innerHTML = '';
+            checked.forEach(cb => {
+                const inp = document.createElement('input');
+                inp.type  = 'hidden';
+                inp.name  = 'ids[]';
+                inp.value = cb.value;
+                container.appendChild(inp);
+            });
+            document.getElementById('bulkActionForm').submit();
+        });
+    });
+});
+</script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

@@ -32,19 +32,40 @@ function smtpSendCommand($socket, string $cmd, array $expectedCodes, ?string &$e
  */
 function getSmtpConfig(PDO $pdo): array {
     $settings = getSettings($pdo);
+    $placeholders = ['yourgmail@gmail.com', 'your_16_char_app_password', 'xxxx xxxx xxxx xxxx', 'xxxx_xxxx_xxxx_xxxx', ''];
 
-    $envEnabled = strtolower(envValue('SMTP_ENABLED', ''));
-    $enabled    = $envEnabled !== ''
-        ? in_array($envEnabled, ['1', 'true', 'yes', 'on'], true)
-        : (($settings['smtp_enabled'] ?? '0') === '1');
+    $envUser = envValue('SMTP_USERNAME', envValue('GMAIL_USERNAME', ''));
+    $envPass = envValue('SMTP_PASSWORD', envValue('GMAIL_APP_PASSWORD', ''));
+    $hasRealEnvCreds = !in_array($envUser, $placeholders, true) && !in_array($envPass, $placeholders, true);
 
-    $host       = envValue('SMTP_HOST', trim($settings['smtp_host'] ?? 'smtp.gmail.com'));
-    $port       = (int)envValue('SMTP_PORT', (string)($settings['smtp_port'] ?? '587'));
-    $encryption = strtolower(envValue('SMTP_ENCRYPTION', trim($settings['smtp_encryption'] ?? 'tls')));
-    $username   = envValue('SMTP_USERNAME', trim($settings['smtp_username'] ?? ''));
-    $password   = envValue('SMTP_PASSWORD', (string)($settings['smtp_password'] ?? ''));
-    $fromEmail  = envValue('SMTP_FROM_EMAIL', trim($settings['smtp_from_email'] ?? $username));
-    $fromName   = envValue('SMTP_FROM_NAME', trim($settings['smtp_from_name'] ?? ($settings['shop_name'] ?? SITE_NAME)));
+    $envEnabled = strtolower(envValue('SMTP_ENABLED', envValue('GMAIL_ENABLED', '')));
+    if ($hasRealEnvCreds) {
+        $enabled = $envEnabled !== ''
+            ? in_array($envEnabled, ['1', 'true', 'yes', 'on'], true)
+            : true;
+    } else {
+        $enabled = ($settings['smtp_enabled'] ?? '0') === '1';
+    }
+
+    $host       = $hasRealEnvCreds
+        ? envValue('SMTP_HOST', envValue('GMAIL_HOST', 'smtp.gmail.com'))
+        : trim($settings['smtp_host'] ?? 'smtp.gmail.com');
+    $port       = $hasRealEnvCreds
+        ? (int)envValue('SMTP_PORT', envValue('GMAIL_PORT', '587'))
+        : (int)($settings['smtp_port'] ?? 587);
+    $encryption = $hasRealEnvCreds
+        ? strtolower(envValue('SMTP_ENCRYPTION', envValue('GMAIL_ENCRYPTION', 'tls')))
+        : strtolower(trim($settings['smtp_encryption'] ?? 'tls'));
+    $username   = $hasRealEnvCreds ? $envUser : trim($settings['smtp_username'] ?? '');
+    $rawPass    = $hasRealEnvCreds ? $envPass : (string)($settings['smtp_password'] ?? '');
+    // Strip spaces from copied 16-character Google App Passwords
+    $password   = (stripos($host, 'gmail.com') !== false) ? str_replace(' ', '', $rawPass) : $rawPass;
+    $fromEmail  = $hasRealEnvCreds
+        ? envValue('SMTP_FROM_EMAIL', envValue('MAIL_FROM_EMAIL', $username))
+        : trim($settings['smtp_from_email'] ?? $username);
+    $fromName   = $hasRealEnvCreds
+        ? envValue('SMTP_FROM_NAME', envValue('MAIL_FROM_NAME', $settings['shop_name'] ?? SITE_NAME))
+        : trim($settings['smtp_from_name'] ?? ($settings['shop_name'] ?? SITE_NAME));
 
     return [
         'enabled'    => $enabled,
@@ -117,7 +138,7 @@ function sendSmtpEmail(
 
     $cfg = getSmtpConfig($pdo);
     if (!$cfg['enabled']) {
-        $errorMsg = 'SMTP email notifications are disabled (.env SMTP_ENABLED=false).';
+        $errorMsg = 'SMTP email notifications are not enabled yet. Create .env with SMTP_ENABLED=true and your Gmail App Password, or enable it in Admin > Settings > SMTP Email.';
         logEmailAttempt($pdo, $userId, $toEmail, $subject, $logType, false, $errorMsg);
         return false;
     }
@@ -169,7 +190,11 @@ function sendSmtpEmail(
             logEmailAttempt($pdo, $userId, $toEmail, $subject, $logType, false, $errorMsg);
             return false;
         }
-        $cryptoOk = @stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
+        $cryptoMethod = STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT;
+        if (defined('STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT')) {
+            $cryptoMethod |= STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT;
+        }
+        $cryptoOk = @stream_socket_enable_crypto($socket, true, $cryptoMethod);
         if (!$cryptoOk) {
             $errorMsg = 'Failed to enable STARTTLS encryption.';
             fclose($socket);

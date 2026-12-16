@@ -7,6 +7,15 @@ if (is_file($localConfig)) {
     require $localConfig;
 }
 
+// Load .env overrides if available
+if (function_exists('envValue')) {
+    if (!defined('DB_HOST') && envValue('DB_HOST', '') !== '') define('DB_HOST', envValue('DB_HOST'));
+    if (!defined('DB_USER') && envValue('DB_USER', '') !== '') define('DB_USER', envValue('DB_USER'));
+    if (!defined('DB_PASS') && isset($_ENV['DB_PASS']))       define('DB_PASS', (string)$_ENV['DB_PASS']);
+    if (!defined('DB_NAME') && envValue('DB_NAME', '') !== '') define('DB_NAME', envValue('DB_NAME'));
+    if (!defined('SITE_URL') && envValue('SITE_URL', '') !== '') define('SITE_URL', rtrim(envValue('SITE_URL'), '/'));
+}
+
 // Auto-detect environment (Localhost XAMPP vs Live Hosting)
 $dbHostOnly  = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? 'localhost')[0]);
 $isLocalhost = in_array($dbHostOnly, ['localhost', '127.0.0.1', '::1'], true);

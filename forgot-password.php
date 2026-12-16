@@ -33,11 +33,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $res = createPasswordResetOtp($pdo, (int)$user['id'], $user['email']);
                 if (!$res['success']) {
+                    // An active OTP was already requested — show the OTP input screen
+                    $_SESSION['fp_step']  = 'otp';
+                    $_SESSION['fp_email'] = $user['email'];
+                    $step    = 'otp';
+                    $fpEmail = $user['email'];
                     $errors[] = $res['error'];
                 } else {
                     $errMsg = null;
                     $sent   = sendOtpEmail($pdo, $user, $res['otp'], 'password_reset', $errMsg);
                     if (!$sent) {
+                        // Do not penalize with cooldown when email sending failed
+                        $pdo->prepare("DELETE FROM password_resets WHERE user_id = ? AND used_at IS NULL")->execute([(int)$user['id']]);
                         $errors[] = 'Unable to send reset email: ' . ($errMsg ?? 'Please check Gmail SMTP configuration in .env');
                     } else {
                         $_SESSION['fp_step']  = 'otp';

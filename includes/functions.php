@@ -23,7 +23,13 @@ function verifyCSRFToken(string $token): bool {
 
 // ─── Redirect ─────────────────────────────────────────────────────────────
 function redirect(string $url): void {
-    header('Location: ' . $url);
+    if (!headers_sent()) {
+        header('Location: ' . $url);
+        exit;
+    }
+    $safeUrl = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+    echo '<script>window.location.href=' . json_encode($url) . ';</script>';
+    echo '<noscript><meta http-equiv="refresh" content="0;url=' . $safeUrl . '"></noscript>';
     exit;
 }
 
