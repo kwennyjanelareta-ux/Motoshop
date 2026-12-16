@@ -92,6 +92,9 @@ $reportsOpen = str_contains($currentUri, '/admin/reports');
     <a class="sidebar-link <?php echo sideActive('/admin/cashiers'); ?>" href="<?php echo SITE_URL; ?>/admin/cashiers/index.php">
         <i class="fas fa-cash-register"></i> Cashiers
     </a>
+    <a class="sidebar-link <?php echo sideActive('/admin/riders'); ?>" href="<?php echo SITE_URL; ?>/admin/riders/index.php">
+        <i class="fas fa-motorcycle"></i> Riders
+    </a>
 
     <div class="sidebar-section">Analytics</div>
 

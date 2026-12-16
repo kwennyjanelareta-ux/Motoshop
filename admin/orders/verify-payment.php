@@ -69,6 +69,12 @@ try {
             ? "Your GCash payment for order {$payment['order_number']} has been verified."
             : "Your GCash payment for order {$payment['order_number']} was rejected. Please contact support.";
         sendNotification($pdo, (int)$payment['user_id'], 'Payment ' . ucfirst($newPayStatus), $msg, $action === 'verify' ? 'success' : 'error');
+        sendOrderStatusEmail(
+            $pdo,
+            (int)$payment['order_id'],
+            $action === 'verify' ? 'confirmed' : 'payment_rejected',
+            $msg
+        );
     }
 
     flash("Payment marked as {$newPayStatus}.", $action === 'verify' ? 'success' : 'warning');

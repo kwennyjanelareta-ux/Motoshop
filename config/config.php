@@ -39,6 +39,7 @@ define('ALLOWED_IMAGE_TYPES', ['image/jpeg', 'image/png', 'image/gif', 'image/we
 // ─── Roles ─────────────────────────────────────────────────────────────────
 define('ROLE_ADMIN',    'admin');
 define('ROLE_CASHIER',  'cashier');
+define('ROLE_RIDER',    'rider');
 define('ROLE_CUSTOMER', 'customer');
 
 // ─── Error display (turn off in production) ────────────────────────────────
@@ -59,9 +60,16 @@ date_default_timezone_set('Asia/Manila');
 // ─── Auto-load database config ─────────────────────────────────────────────
 require_once CONFIG_PATH . '/database.php';
 
+
 // ─── Auto-load helpers ─────────────────────────────────────────────────────
+require_once INC_PATH . '/env.php';
 require_once INC_PATH . '/functions.php';
 require_once INC_PATH . '/auth.php';
+require_once INC_PATH . '/otp.php';
+require_once INC_PATH . '/mailer.php';
+if (isset($pdo) && $pdo instanceof PDO) {
+    ensureAuthAndNotifSchema($pdo);
+}
 
 // ─── CSRF token bootstrap ──────────────────────────────────────────────────
 if (empty($_SESSION['csrf_token'])) {

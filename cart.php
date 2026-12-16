@@ -214,7 +214,7 @@ $subtotal  = 0.0;
 
 if ($cartId > 0) {
     $stmt = $pdo->prepare(
-        "SELECT ci.id, ci.quantity, ci.price, p.id AS product_id, p.name, p.image, p.stock, b.name AS brand_name
+        "SELECT ci.id, ci.quantity, ci.price, p.id AS product_id, p.name, p.image, p.stock, p.price AS regular_price, p.sale_price, b.name AS brand_name
          FROM cart_items ci
          JOIN products p ON p.id = ci.product_id
          LEFT JOIN brands b ON b.id = p.brand_id
@@ -259,13 +259,25 @@ include __DIR__ . '/includes/header.php';
     <div class="row g-4">
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+                <div class="bg-light px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                    <div class="form-check mb-0">
+                        <input class="form-check-input border-danger" type="checkbox" id="selectAllTop" checked>
+                        <label class="form-check-label fw-semibold small" for="selectAllTop">
+                            Select All (<span id="totalCartItemsCount"><?php echo count($cartItems); ?></span> items)
+                        </label>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle" id="freeShipBanner">
+                        <i class="fas fa-truck me-1"></i>Free shipping over ₱5,000
+                    </span>
+                </div>
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
                         <thead class="table-light">
                             <tr>
+                                <th style="width: 40px;"></th>
                                 <th>Product</th>
                                 <th>Unit Price</th>
-                                <th style="width: 150px;">Quantity</th>
+                                <th style="width: 145px;">Quantity</th>
                                 <th>Item Total</th>
                                 <th class="text-end">Action</th>
                             </tr>
@@ -276,25 +288,51 @@ include __DIR__ . '/includes/header.php';
                                     $imgSrc = !empty($item['image'])
                                         ? UPLOAD_URL . 'products/' . htmlspecialchars($item['image'], ENT_QUOTES, 'UTF-8')
                                         : SITE_URL . '/assets/images/no-product.png';
+                                    $regPrice = (float)($item['regular_price'] ?? $item['price']);
+                                    $unitPrice = (float)$item['price'];
+                                    $hasDiscount = $regPrice > $unitPrice;
+                                    $discPct = $hasDiscount ? round((($regPrice - $unitPrice) / $regPrice) * 100) : 0;
                                 ?>
-                                <tr id="cart-row-<?php echo (int)$item['id']; ?>">
+                                <tr id="cart-row-<?php echo (int)$item['id']; ?>"
+                                    data-item-id="<?php echo (int)$item['id']; ?>"
+                                    data-unit-price="<?php echo $unitPrice; ?>">
+                                    <td>
+                                        <input class="form-check-input border-danger cart-item-check"
+                                               type="checkbox"
+                                               value="<?php echo (int)$item['id']; ?>"
+                                               id="check-<?php echo (int)$item['id']; ?>"
+                                               checked>
+                                    </td>
                                     <td>
                                         <div class="d-flex align-items-center gap-3">
                                             <img src="<?php echo $imgSrc; ?>" alt="<?php echo sanitize($item['name']); ?>"
-                                                 class="rounded bg-light" style="width:64px;height:64px;object-fit:contain;"
+                                                 class="rounded bg-light border" style="width:64px;height:64px;object-fit:contain;"
                                                  onerror="this.src='https://placehold.co/64x64?text=No+Img'">
                                             <div>
                                                 <a href="<?php echo SITE_URL; ?>/product-detail.php?id=<?php echo (int)$item['product_id']; ?>"
                                                    class="fw-semibold text-dark text-decoration-none">
                                                     <?php echo sanitize($item['name']); ?>
                                                 </a>
-                                                <?php if (!empty($item['brand_name'])): ?>
-                                                    <div class="small text-muted"><?php echo sanitize($item['brand_name']); ?></div>
-                                                <?php endif; ?>
+                                                <div class="d-flex flex-wrap gap-1 align-items-center mt-1">
+                                                    <?php if (!empty($item['brand_name'])): ?>
+                                                        <span class="badge bg-dark-subtle text-dark" style="font-size:.7rem;"><?php echo sanitize($item['brand_name']); ?></span>
+                                                    <?php endif; ?>
+                                                    <span class="badge <?php echo (int)$item['stock'] <= 5 ? 'bg-warning text-dark' : 'bg-light text-muted border'; ?>" style="font-size:.7rem;">
+                                                        Stock: <?php echo (int)$item['stock']; ?>
+                                                    </span>
+                                                    <?php if ($hasDiscount): ?>
+                                                        <span class="badge bg-danger" style="font-size:.7rem;">-<?php echo $discPct; ?>%</span>
+                                                    <?php endif; ?>
+                                                </div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="fw-semibold text-danger"><?php echo formatPrice((float)$item['price']); ?></td>
+                                    <td>
+                                        <div class="fw-semibold text-danger"><?php echo formatPrice($unitPrice); ?></div>
+                                        <?php if ($hasDiscount): ?>
+                                            <small class="text-muted text-decoration-line-through"><?php echo formatPrice($regPrice); ?></small>
+                                        <?php endif; ?>
+                                    </td>
                                     <td>
                                         <div class="input-group input-group-sm">
                                             <button class="btn btn-outline-secondary btn-qty-minus" type="button" data-item-id="<?php echo (int)$item['id']; ?>">
@@ -308,7 +346,7 @@ include __DIR__ . '/includes/header.php';
                                         </div>
                                     </td>
                                     <td class="fw-bold" id="item-total-<?php echo (int)$item['id']; ?>">
-                                        <?php echo formatPrice((float)$item['price'] * (int)$item['quantity']); ?>
+                                        <?php echo formatPrice($unitPrice * (int)$item['quantity']); ?>
                                     </td>
                                     <td class="text-end">
                                         <button type="button" class="btn btn-sm btn-outline-danger btn-remove-item"
@@ -323,16 +361,24 @@ include __DIR__ . '/includes/header.php';
                 </div>
             </div>
 
-            <div class="mt-3">
+            <div class="mt-3 d-flex justify-content-between align-items-center">
                 <a href="<?php echo SITE_URL; ?>/products.php" class="btn btn-outline-dark">
                     <i class="fas fa-arrow-left me-2"></i>Continue Shopping
                 </a>
+                <div class="form-check">
+                    <input class="form-check-input border-danger" type="checkbox" id="selectAllBottom" checked>
+                    <label class="form-check-label fw-semibold" for="selectAllBottom">Select All</label>
+                </div>
             </div>
         </div>
 
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm rounded-3 p-4">
                 <h5 class="fw-bold mb-3">Order Summary</h5>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Selected Items</span>
+                    <span class="fw-semibold" id="summarySelectedCount"><?php echo count($cartItems); ?></span>
+                </div>
                 <div class="d-flex justify-content-between py-2 border-bottom">
                     <span class="text-muted">Subtotal</span>
                     <span class="fw-semibold" id="summarySubtotal"><?php echo formatPrice($subtotal); ?></span>
@@ -351,9 +397,9 @@ include __DIR__ . '/includes/header.php';
                     <span id="summaryTotal"><?php echo formatPrice($total); ?></span>
                 </div>
 
-                <a href="<?php echo SITE_URL; ?>/checkout.php" class="btn btn-danger w-100 py-2 fw-semibold mb-2">
-                    <i class="fas fa-lock me-2"></i>Checkout
-                </a>
+                <button type="button" id="btnCheckoutSelected" class="btn btn-danger w-100 py-2 fw-semibold mb-2 rounded-pill">
+                    <i class="fas fa-lock me-2"></i>Check out (<span id="checkoutCountBadge"><?php echo count($cartItems); ?></span>)
+                </button>
                 <a href="<?php echo SITE_URL; ?>/products.php" class="btn btn-outline-secondary w-100 py-2">
                     Continue Shopping
                 </a>
@@ -371,18 +417,50 @@ document.addEventListener('DOMContentLoaded', function () {
         return '₱' + Number(num).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
     }
 
-    function updateSummaryTotals(subtotalRaw, cartCount) {
-        const shipping = subtotalRaw > 5000 ? 0 : baseShipping;
-        const total    = subtotalRaw + shipping;
+    function recalculateSelectedTotals() {
+        let selectedSubtotal = 0;
+        let selectedCount = 0;
+        const checks = document.querySelectorAll('.cart-item-check');
 
-        const subEl  = document.getElementById('summarySubtotal');
-        const shipEl = document.getElementById('summaryShipping');
-        const totEl  = document.getElementById('summaryTotal');
+        checks.forEach(cb => {
+            if (cb.checked) {
+                selectedCount++;
+                const row = document.getElementById('cart-row-' + cb.value);
+                if (row) {
+                    const price = parseFloat(row.dataset.unitPrice) || 0;
+                    const qty   = parseInt(document.getElementById('qty-' + cb.value)?.value, 10) || 1;
+                    selectedSubtotal += price * qty;
+                }
+            }
+        });
 
-        if (subEl) subEl.textContent = formatPeso(subtotalRaw);
-        if (shipEl) shipEl.innerHTML = shipping === 0 ? '<span class="text-success">FREE</span>' : formatPeso(shipping);
+        const shipping = selectedCount === 0 ? 0 : (selectedSubtotal > 5000 ? 0 : baseShipping);
+        const total    = selectedSubtotal + shipping;
+
+        const subEl   = document.getElementById('summarySubtotal');
+        const shipEl  = document.getElementById('summaryShipping');
+        const totEl   = document.getElementById('summaryTotal');
+        const cntEl   = document.getElementById('summarySelectedCount');
+        const chkBtn  = document.getElementById('btnCheckoutSelected');
+        const chkBdg  = document.getElementById('checkoutCountBadge');
+        const allTop  = document.getElementById('selectAllTop');
+        const allBot  = document.getElementById('selectAllBottom');
+
+        if (subEl) subEl.textContent = formatPeso(selectedSubtotal);
+        if (shipEl) shipEl.innerHTML = selectedCount === 0
+            ? formatPeso(0)
+            : (shipping === 0 ? '<span class="text-success">FREE</span>' : formatPeso(shipping));
         if (totEl) totEl.textContent = formatPeso(total);
+        if (cntEl) cntEl.textContent = selectedCount;
+        if (chkBdg) chkBdg.textContent = selectedCount;
+        if (chkBtn) chkBtn.disabled = selectedCount === 0;
 
+        const allChecked = checks.length > 0 && selectedCount === checks.length;
+        if (allTop) allTop.checked = allChecked;
+        if (allBot) allBot.checked = allChecked;
+    }
+
+    function updateCartBadge(cartCount) {
         const cartLink = document.querySelector('a[title="Cart"]');
         if (cartLink) {
             let badge = cartLink.querySelector('.badge');
@@ -397,6 +475,34 @@ document.addEventListener('DOMContentLoaded', function () {
                 badge.remove();
             }
         }
+    }
+
+    function toggleAllCheckboxes(checked) {
+        document.querySelectorAll('.cart-item-check').forEach(cb => {
+            cb.checked = checked;
+        });
+        recalculateSelectedTotals();
+    }
+
+    const selectAllTop = document.getElementById('selectAllTop');
+    const selectAllBottom = document.getElementById('selectAllBottom');
+    if (selectAllTop) selectAllTop.addEventListener('change', () => toggleAllCheckboxes(selectAllTop.checked));
+    if (selectAllBottom) selectAllBottom.addEventListener('change', () => toggleAllCheckboxes(selectAllBottom.checked));
+
+    document.querySelectorAll('.cart-item-check').forEach(cb => {
+        cb.addEventListener('change', recalculateSelectedTotals);
+    });
+
+    const btnCheckout = document.getElementById('btnCheckoutSelected');
+    if (btnCheckout) {
+        btnCheckout.addEventListener('click', function () {
+            const selectedIds = Array.from(document.querySelectorAll('.cart-item-check:checked')).map(cb => cb.value);
+            if (selectedIds.length === 0) {
+                alert('Please select at least one item to check out.');
+                return;
+            }
+            window.location.href = '<?php echo SITE_URL; ?>/checkout.php?items=' + encodeURIComponent(selectedIds.join(','));
+        });
     }
 
     function sendUpdate(itemId, newQty) {
@@ -420,7 +526,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const itemTot  = document.getElementById('item-total-' + itemId);
             if (qtyInput) qtyInput.value = newQty;
             if (itemTot) itemTot.textContent = data.item_total;
-            updateSummaryTotals(data.subtotal_raw, data.cart_count);
+            updateCartBadge(data.cart_count);
+            recalculateSelectedTotals();
         });
     }
 
@@ -467,11 +574,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.cart_count === 0) {
                     location.reload();
                 } else {
-                    updateSummaryTotals(data.subtotal_raw, data.cart_count);
+                    updateCartBadge(data.cart_count);
+                    recalculateSelectedTotals();
                 }
             });
         });
     });
+
+    recalculateSelectedTotals();
 });
 </script>
 

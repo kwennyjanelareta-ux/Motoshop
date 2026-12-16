@@ -44,6 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['new_status'])) {
                 $label = ucwords(str_replace('_', ' ', $new_status));
                 sendNotification($pdo, (int)$ord['user_id'], "Order #{$ord['order_number']} Updated", "Your order status is now: {$label}.", 'order');
             }
+            sendOrderStatusEmail($pdo, $id, $new_status);
             flash("Order status updated to " . ucwords(str_replace('_', ' ', $new_status)) . ".");
         } else {
             flash('Invalid order status transition.', 'error');

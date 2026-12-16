@@ -14,6 +14,7 @@
 <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
 <!-- Admin JS -->
 <script src="<?php echo SITE_URL; ?>/assets/js/admin.js"></script>
+<script src="<?php echo SITE_URL; ?>/assets/js/autorefresh.js"></script>
 <?php echo $extraScripts ?? ''; ?>
 </body>
 </html>

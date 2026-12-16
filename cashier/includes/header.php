@@ -112,10 +112,17 @@ if (!function_exists('navActive')) {
         .stat-card .label { font-size: .78rem; color: var(--text-muted-custom); text-transform: uppercase; letter-spacing: .8px; }
         .stat-card .value { font-size: 1.5rem; font-weight: 700; color: #fff; }
         /* Tables */
-        .table-dark-custom { color: #d0dce8; }
-        .table-dark-custom thead th { background: rgba(255,255,255,.05); border-color: var(--border-color); font-size: .78rem; text-transform: uppercase; letter-spacing: .8px; color: var(--text-muted-custom); }
-        .table-dark-custom tbody td { border-color: var(--border-color); vertical-align: middle; }
-        .table-dark-custom tbody tr:hover { background: rgba(255,255,255,.03); }
+        .table-dark-custom {
+            --bs-table-color: #e2e8f0;
+            --bs-table-bg: transparent;
+            --bs-table-border-color: var(--border-color);
+            --bs-table-hover-color: #ffffff;
+            --bs-table-hover-bg: rgba(255,255,255,.05);
+            color: #e2e8f0 !important;
+        }
+        .table-dark-custom thead th { background: rgba(255,255,255,.05); border-color: var(--border-color); font-size: .78rem; text-transform: uppercase; letter-spacing: .8px; color: #cbd5e1 !important; }
+        .table-dark-custom tbody td { border-color: var(--border-color); vertical-align: middle; color: #e2e8f0 !important; }
+        .table-dark-custom tbody tr:hover { background: rgba(255,255,255,.05); }
         /* Badges */
         .badge-status { font-size: .72rem; padding: .3em .7em; border-radius: 4px; font-weight: 600; }
         /* Content area */
@@ -154,6 +161,7 @@ if (!function_exists('navActive')) {
             MotoShop Cashier &mdash; <?= htmlspecialchars($pageTitle) ?>
         </span>
         <div class="topbar-actions">
+            <?php include __DIR__ . '/../../includes/notification-bell.php'; ?>
             <a href="<?= SITE_URL ?>/cashier/transaction.php" class="btn-accent">
                 <i class="fas fa-plus me-1"></i>New Transaction
             </a>

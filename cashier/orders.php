@@ -39,6 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['order_id'], $_POST['n
                 $label = ucwords(str_replace('_', ' ', $new_status));
                 sendNotification($pdo, (int)$order['user_id'], "Order #{$order['order_number']} Updated", "Your order status is now: {$label}.", 'order');
             }
+            sendOrderStatusEmail($pdo, $order_id, $new_status);
             flash("Order #{$order['order_number']} updated to " . ucwords(str_replace('_', ' ', $new_status)) . ".");
         } else {
             flash('Invalid order status transition.', 'error');
@@ -259,5 +260,27 @@ renderFlash();
     </div>
     <?php endif; ?>
 </div>
+
+<div class="d-flex justify-content-end align-items-center mt-2">
+    <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" id="cashierAutoRefresh" checked>
+        <label class="form-check-label small text-light opacity-75" for="cashierAutoRefresh">
+            Auto-refresh orders (<span id="cashierRefreshSec">20</span>s)
+        </label>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const toggle = document.getElementById('cashierAutoRefresh');
+    const cdEl   = document.getElementById('cashierRefreshSec');
+    let sec = 20;
+    setInterval(function () {
+        if (!toggle || !toggle.checked) return;
+        sec--;
+        if (cdEl) cdEl.textContent = sec;
+        if (sec <= 0) location.reload();
+    }, 1000);
+});
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

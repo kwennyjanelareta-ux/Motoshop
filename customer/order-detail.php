@@ -58,12 +58,43 @@ include __DIR__ . '/../includes/header.php';
     </ol>
 </nav>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold mb-0">Order #<?php echo sanitize($order['order_number']); ?></h2>
-    <a href="<?php echo SITE_URL; ?>/customer/orders.php" class="btn btn-outline-dark btn-sm">
-        <i class="fas fa-arrow-left me-1"></i>Back to My Orders
-    </a>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-0">Order #<?php echo sanitize($order['order_number']); ?></h2>
+        <?php if (!in_array($order['order_status'], ['completed', 'cancelled'], true)): ?>
+            <small class="text-muted no-print" id="autoRefreshNote">
+                <i class="fas fa-sync-alt fa-spin me-1 text-danger"></i>Live tracking auto-refreshes in <span id="refreshSec">20</span>s
+            </small>
+        <?php endif; ?>
+    </div>
+    <div class="d-flex gap-2 no-print">
+        <button type="button" onclick="window.print()" class="btn btn-danger btn-sm">
+            <i class="fas fa-print me-1"></i>Print Receipt
+        </button>
+        <a href="<?php echo SITE_URL; ?>/customer/orders.php" class="btn btn-outline-dark btn-sm">
+            <i class="fas fa-arrow-left me-1"></i>Back to My Orders
+        </a>
+    </div>
 </div>
+<style>
+@media print {
+    .topbar, .main-navbar, footer, .breadcrumb, .no-print { display: none !important; }
+    body { background: #fff !important; }
+}
+</style>
+<?php if (!in_array($order['order_status'], ['completed', 'cancelled'], true)): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    let sec = 20;
+    const el = document.getElementById('refreshSec');
+    setInterval(function () {
+        sec--;
+        if (el) el.textContent = sec;
+        if (sec <= 0) location.reload();
+    }, 1000);
+});
+</script>
+<?php endif; ?>
 
 <!-- Order Info Box -->
 <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">

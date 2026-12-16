@@ -66,6 +66,8 @@ try {
         );
     }
 
+    sendOrderStatusEmail($pdo, $orderId, $newStatus);
+
     flash("Order status updated to " . ucwords(str_replace('_', ' ', $newStatus)) . ".", 'success');
 } catch (PDOException $e) {
     flash('Error updating order status: ' . safeErrorMessage($e), 'error');

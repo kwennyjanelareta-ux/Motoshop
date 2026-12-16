@@ -50,12 +50,18 @@
             </div>
 
             <!-- Contact info -->
+            <?php
+                $footerSettings = isset($pdo) ? getSettings($pdo) : [];
+                $footerAddress  = $footerSettings['shop_address'] ?? 'Mati, San Miguel, Zamboanga del Sur';
+                $footerPhone    = $footerSettings['shop_phone'] ?? '+63 912 345 6789';
+                $footerEmail    = $footerSettings['shop_email'] ?? 'info@motoshop.com';
+            ?>
             <div class="col-lg-4 col-md-6">
                 <h6 style="color:#fff;font-weight:700;border-bottom:2px solid #e63946;padding-bottom:8px;">Contact Us</h6>
                 <ul class="list-unstyled small">
-                    <li class="mb-2"><i class="fas fa-map-marker-alt me-2" style="color:#e63946;"></i>123 Riders Ave, Quezon City, Metro Manila</li>
-                    <li class="mb-2"><i class="fas fa-phone me-2" style="color:#e63946;"></i>+63 912 345 6789</li>
-                    <li class="mb-2"><i class="fas fa-envelope me-2" style="color:#e63946;"></i>info@motoshop.com</li>
+                    <li class="mb-2"><i class="fas fa-map-marker-alt me-2" style="color:#e63946;"></i><?php echo sanitize($footerAddress); ?></li>
+                    <li class="mb-2"><i class="fas fa-phone me-2" style="color:#e63946;"></i><?php echo sanitize($footerPhone); ?></li>
+                    <li class="mb-2"><i class="fas fa-envelope me-2" style="color:#e63946;"></i><?php echo sanitize($footerEmail); ?></li>
                     <li class="mb-2"><i class="fas fa-clock me-2" style="color:#e63946;"></i>Mon–Sat: 8:00 AM – 7:00 PM</li>
                 </ul>
                 <!-- GCash badge -->
@@ -83,5 +89,6 @@ window.CSRF_TOKEN  = <?php echo json_encode(generateCSRFToken()); ?>;
 </script>
 <!-- Custom JS -->
 <script src="<?php echo SITE_URL; ?>/assets/js/main.js"></script>
+<script src="<?php echo SITE_URL; ?>/assets/js/autorefresh.js"></script>
 </body>
 </html>

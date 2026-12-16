@@ -96,6 +96,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ->execute([':pw' => $hash, ':id' => $userId]);
 
         logActivity($pdo, $userId, 'change_password', 'Changed account password');
+        sendNotification($pdo, $userId, 'Password Changed', 'Your account password was changed successfully.', 'success', SITE_URL . '/customer/profile.php');
+        sendAccountNotificationEmail(
+            $pdo,
+            $user,
+            'Password Changed',
+            'Your MotoShop account password was just updated. If you did not make this change, please reset your password immediately.',
+            SITE_URL . '/customer/profile.php',
+            'View Profile'
+        );
         flash('Password changed successfully!', 'success');
         redirect(SITE_URL . '/customer/profile.php');
     }

@@ -264,4 +264,19 @@ $currentIndex = array_search($order['order_status'], $stepKeys, true);
     </div>
 </div>
 
+<div class="d-flex justify-content-end gap-2 mb-3 no-print">
+    <button type="button" onclick="window.print()" class="btn btn-dark btn-sm">
+        <i class="fas fa-print me-1"></i> Print Order / Invoice
+    </button>
+    <a href="<?= SITE_URL ?>/admin/orders/index.php" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i> Back to Orders
+    </a>
+</div>
+<style>
+@media print {
+    .admin-sidebar, .admin-topbar, .no-print, form, .breadcrumb { display: none !important; }
+    .admin-main { margin-left: 0 !important; padding: 0 !important; }
+}
+</style>
+
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

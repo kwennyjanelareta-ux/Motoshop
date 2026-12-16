@@ -166,13 +166,39 @@ function logActivity(PDO $pdo, int $user_id, string $action, string $description
 }
 
 // ─── Notifications ────────────────────────────────────────────────────────
-function sendNotification(PDO $pdo, int $user_id, string $title, string $message, string $type = 'info'): void {
+function sendNotification(PDO $pdo, int $user_id, string $title, string $message, string $type = 'info', ?string $link = null): void {
     try {
         $stmt = $pdo->prepare(
-            "INSERT INTO notifications (user_id, title, message, type, is_read, created_at)
-             VALUES (:user_id, :title, :message, :type, 0, NOW())"
+            "INSERT INTO notifications (user_id, title, message, type, link, is_read, created_at)
+             VALUES (:user_id, :title, :message, :type, :link, 0, NOW())"
         );
-        $stmt->execute([':user_id' => $user_id, ':title' => $title, ':message' => $message, ':type' => $type]);
+        $stmt->execute([
+            ':user_id' => $user_id,
+            ':title'   => $title,
+            ':message' => $message,
+            ':type'    => $type,
+            ':link'    => $link,
+        ]);
+    } catch (PDOException $e) {
+        // Fallback if 'link' column does not exist yet
+        try {
+            $stmt = $pdo->prepare(
+                "INSERT INTO notifications (user_id, title, message, type, is_read, created_at)
+                 VALUES (:user_id, :title, :message, :type, 0, NOW())"
+            );
+            $stmt->execute([':user_id' => $user_id, ':title' => $title, ':message' => $message, ':type' => $type]);
+        } catch (PDOException $e2) {
+            // Silently fail
+        }
+    }
+}
+
+function notifyAdmins(PDO $pdo, string $title, string $message, string $type = 'info', ?string $link = null): void {
+    try {
+        $admins = $pdo->query("SELECT id FROM users WHERE role = 'admin' AND status = 'active'")->fetchAll();
+        foreach ($admins as $adm) {
+            sendNotification($pdo, (int)$adm['id'], $title, $message, $type, $link);
+        }
     } catch (PDOException $e) {
         // Silently fail
     }

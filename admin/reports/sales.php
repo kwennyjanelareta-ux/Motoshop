@@ -109,18 +109,27 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                 </form>
             </div>
-            <div class="col-lg-3 text-lg-end">
-                <form method="POST" class="d-inline">
+            <div class="col-lg-3 text-lg-end d-flex gap-2 justify-content-lg-end">
+                <button type="button" onclick="window.print()" class="btn btn-outline-dark btn-sm no-print">
+                    <i class="fas fa-print me-1"></i> Print
+                </button>
+                <form method="POST" class="d-inline no-print">
                     <?php csrfField(); ?>
                     <input type="hidden" name="action" value="export">
                     <input type="hidden" name="range" value="<?= sanitize($range) ?>">
                     <input type="hidden" name="date_from" value="<?= sanitize($dateFrom) ?>">
                     <input type="hidden" name="date_to" value="<?= sanitize($dateTo) ?>">
-                    <button type="submit" class="btn btn-success btn-sm w-100 w-lg-auto">
+                    <button type="submit" class="btn btn-success btn-sm">
                         <i class="fas fa-file-csv me-1"></i> Export CSV
                     </button>
                 </form>
             </div>
+<style>
+@media print {
+    .admin-sidebar, .admin-topbar, .no-print, form { display: none !important; }
+    .admin-main { margin-left: 0 !important; padding: 0 !important; }
+}
+</style>
         </div>
     </div>
 </div>

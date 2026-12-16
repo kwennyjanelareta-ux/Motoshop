@@ -76,6 +76,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['login_time']  = time();
 
             logActivity($pdo, $newUserId, 'register', 'Customer registered');
+            sendNotification($pdo, $newUserId, 'Welcome to MotoShop!', 'Your customer account has been created successfully.', 'success', SITE_URL . '/products.php');
+            notifyAdmins($pdo, 'New Customer Registered', $form['name'] . ' (' . $form['email'] . ') created a new account.', 'info', SITE_URL . '/admin/customers/view.php?id=' . $newUserId);
+
+            sendAccountNotificationEmail(
+                $pdo,
+                ['id' => $newUserId, 'name' => $form['name'], 'email' => $form['email']],
+                'Welcome to MotoShop — Registration Successful',
+                'Your customer account has been registered and activated. You can now browse parts, add to cart, and place orders online.',
+                SITE_URL . '/products.php',
+                'Browse Motorcycle Parts'
+            );
+
+            $shopEmail = trim(getSetting($pdo, 'shop_email', ''));
+            if ($shopEmail !== '') {
+                $err = null;
+                sendSmtpEmail(
+                    $pdo,
+                    $shopEmail,
+                    'Shop Admin',
+                    'New Customer Registration: ' . $form['name'],
+                    buildEmailTemplate($pdo, 'New Customer Registered', '<p>A new customer registered:</p><p><strong>Name:</strong> ' . htmlspecialchars($form['name'], ENT_QUOTES, 'UTF-8') . '<br><strong>Email:</strong> ' . htmlspecialchars($form['email'], ENT_QUOTES, 'UTF-8') . '<br><strong>Phone:</strong> ' . htmlspecialchars($form['phone'], ENT_QUOTES, 'UTF-8') . '</p>'),
+                    $err,
+                    'admin_new_customer'
+                );
+            }
+
             flash('Registration successful! Welcome to MotoShop.', 'success');
             redirect(SITE_URL . '/index.php');
         } catch (PDOException $e) {

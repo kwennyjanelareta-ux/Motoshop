@@ -75,6 +75,7 @@ function requireLogin(?string $role = null): void {
         switch ($_SESSION['user_role']) {
             case ROLE_ADMIN:    redirect(SITE_URL . '/admin/index.php'); break;
             case ROLE_CASHIER:  redirect(SITE_URL . '/cashier/index.php'); break;
+            case ROLE_RIDER:    redirect(SITE_URL . '/rider/index.php'); break;
             default:            redirect(SITE_URL . '/index.php'); break;
         }
     }
@@ -90,6 +91,7 @@ function requireRole(array $roles): void {
         switch ($_SESSION['user_role']) {
             case ROLE_ADMIN:    redirect(SITE_URL . '/admin/index.php'); break;
             case ROLE_CASHIER:  redirect(SITE_URL . '/cashier/index.php'); break;
+            case ROLE_RIDER:    redirect(SITE_URL . '/rider/index.php'); break;
             default:            redirect(SITE_URL . '/index.php'); break;
         }
     }

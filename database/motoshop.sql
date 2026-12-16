@@ -36,7 +36,7 @@ CREATE TABLE `users` (
   `password`   VARCHAR(255) NOT NULL,
   `phone`      VARCHAR(20)  DEFAULT NULL,
   `address`    TEXT         DEFAULT NULL,
-  `role`       ENUM('admin','cashier','customer') NOT NULL DEFAULT 'customer',
+  `role`       ENUM('admin','cashier','rider','customer') NOT NULL DEFAULT 'customer',
   `avatar`     VARCHAR(255) DEFAULT NULL,
   `status`     ENUM('active','inactive') NOT NULL DEFAULT 'active',
   `created_at` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -163,6 +163,7 @@ CREATE TABLE `orders` (
   `id`                INT UNSIGNED  NOT NULL AUTO_INCREMENT,
   `order_number`      VARCHAR(30)   NOT NULL,
   `user_id`           INT UNSIGNED  DEFAULT NULL,
+  `rider_id`          INT UNSIGNED  DEFAULT NULL,
   `subtotal`          DECIMAL(12,2) NOT NULL DEFAULT 0.00,
   `shipping_fee`      DECIMAL(12,2) NOT NULL DEFAULT 0.00,
   `discount`          DECIMAL(12,2) NOT NULL DEFAULT 0.00,
@@ -363,7 +364,8 @@ CREATE TABLE `notifications` (
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `phone`, `address`, `role`, `status`) VALUES
 (1, 'Administrator',  'admin@motoshop.com',    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '+63 917 000 0001', '123 Motorcyle Ave, Makati City, Metro Manila', 'admin',    'active'),
 (2, 'Juan Cashier',   'cashier@motoshop.com',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '+63 917 000 0002', '123 Motorcyle Ave, Makati City, Metro Manila', 'cashier',  'active'),
-(3, 'Maria Customer', 'customer@motoshop.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '+63 917 000 0003', '456 Ayala Ave, Makati City, Metro Manila',      'customer', 'active');
+(3, 'Maria Customer', 'customer@motoshop.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '+63 917 000 0003', '456 Ayala Ave, Makati City, Metro Manila',      'customer', 'active'),
+(4, 'Mark Rider',     'rider@motoshop.com',    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '+63 917 000 0004', 'Mati, San Miguel, Zamboanga del Sur',          'rider',    'active');
 
 -- ------------------------------------------------------------
 -- Categories (10 rows)
@@ -453,7 +455,7 @@ INSERT INTO `settings` (`key`, `value`, `description`) VALUES
 ('shop_tagline',    'Your #1 Motorcycle Parts Store',               'Storefront tagline'),
 ('shop_email',      'info@motoshop.com',                            'Primary shop contact email'),
 ('shop_phone',      '+63 912 345 6789',                             'Primary shop contact phone'),
-('shop_address',    '123 Motorcyle Ave, Makati City, Metro Manila', 'Physical shop address'),
+('shop_address',    'Mati, San Miguel, Zamboanga del Sur', 'Physical shop address'),
 ('gcash_name',      'Moto Parts Shop',                              'GCash account holder name'),
 ('gcash_number',    '09123456789',                                  'GCash mobile number'),
 ('gcash_qr',        '',                                             'GCash QR code image path'),

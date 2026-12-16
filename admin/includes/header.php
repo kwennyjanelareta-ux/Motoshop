@@ -3,6 +3,23 @@ require_once __DIR__ . '/../../config/config.php';
 requireRole([ROLE_ADMIN]);
 $currentUser = getCurrentUser($pdo);
 $currentUri  = $_SERVER['REQUEST_URI'] ?? '';
+
+// Fetch notifications for logged-in admin
+$adminNotifications = [];
+$unreadNotifCount   = 0;
+try {
+    $nStmt = $pdo->prepare("SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 8");
+    $nStmt->execute([(int)($_SESSION['user_id'] ?? 0)]);
+    $adminNotifications = $nStmt->fetchAll();
+
+    $cStmt = $pdo->prepare("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0");
+    $cStmt->execute([(int)($_SESSION['user_id'] ?? 0)]);
+    $unreadNotifCount = (int)$cStmt->fetchColumn();
+} catch (PDOException $e) {
+    $adminNotifications = [];
+    $unreadNotifCount   = 0;
+}
+
 function adminNavActive(string $segment): string {
     global $currentUri;
     return str_contains($currentUri, $segment) ? 'active' : '';
@@ -103,10 +120,7 @@ function adminNavActive(string $segment): string {
 
     <div class="topbar-actions">
         <!-- Notifications -->
-        <button class="topbar-btn" title="Notifications">
-            <i class="fas fa-bell"></i>
-            <span class="badge rounded-pill">3</span>
-        </button>
+        <?php include __DIR__ . '/../../includes/notification-bell.php'; ?>
 
         <!-- View site -->
         <a href="<?php echo SITE_URL; ?>/index.php" target="_blank" class="topbar-btn" title="View Site">

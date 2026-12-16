@@ -181,6 +181,9 @@ function navActive(string $path): string {
 
             <!-- Account -->
             <?php if (isLoggedIn()): ?>
+                <div class="me-2">
+                    <?php include __DIR__ . '/notification-bell.php'; ?>
+                </div>
                 <div class="dropdown">
                     <a href="#" class="nav-icon-btn" id="accountDrop" data-bs-toggle="dropdown" aria-expanded="false" title="Account">
                         <?php if (!empty($currentUser['avatar'])): ?>
@@ -197,6 +200,8 @@ function navActive(string $path): string {
                             <li><a class="dropdown-item" href="<?php echo SITE_URL; ?>/admin/index.php"><i class="fas fa-tachometer-alt me-2"></i>Admin Panel</a></li>
                         <?php elseif (hasRole(ROLE_CASHIER)): ?>
                             <li><a class="dropdown-item" href="<?php echo SITE_URL; ?>/cashier/index.php"><i class="fas fa-cash-register me-2"></i>Cashier Panel</a></li>
+                        <?php elseif (hasRole(ROLE_RIDER)): ?>
+                            <li><a class="dropdown-item" href="<?php echo SITE_URL; ?>/rider/index.php"><i class="fas fa-motorcycle me-2"></i>Rider Panel</a></li>
                         <?php else: ?>
                             <li><a class="dropdown-item" href="<?php echo SITE_URL; ?>/customer/profile.php"><i class="fas fa-user me-2"></i>My Profile</a></li>
                             <li><a class="dropdown-item" href="<?php echo SITE_URL; ?>/customer/orders.php"><i class="fas fa-box me-2"></i>My Orders</a></li>

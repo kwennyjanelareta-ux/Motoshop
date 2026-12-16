@@ -5,6 +5,7 @@ function getRoleRedirectUrl(string $role, string $fallback = ''): string {
     return match ($role) {
         ROLE_ADMIN   => SITE_URL . '/admin/index.php',
         ROLE_CASHIER => SITE_URL . '/cashier/index.php',
+        ROLE_RIDER   => SITE_URL . '/rider/index.php',
         default      => $fallback !== '' ? $fallback : SITE_URL . '/index.php',
     };
 }
@@ -37,31 +38,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('Please enter both email and password.', 'error');
     } else {
         $guestSid = session_id();
-        $user = login($pdo, $emailVal, $password);
+        $requireOtp = strtolower(envValue('OTP_LOGIN_REQUIRED', 'true')) === 'true' && isSmtpConfigured($pdo);
 
-        // Fallback - try with 'active' status (ENUM type)
-        if (!$user) {
-            try {
-                $stmt = $pdo->prepare("SELECT * FROM users WHERE email = :email AND status = 'active' LIMIT 1");
-                $stmt->execute([':email' => strtolower($emailVal)]);
-                $candidate = $stmt->fetch();
-                if ($candidate && password_verify($password, $candidate['password'])) {
-                    session_regenerate_id(true);
-                    $_SESSION['user_id']     = $candidate['id'];
-                    $_SESSION['user_name']   = $candidate['name'];
-                    $_SESSION['user_email']  = $candidate['email'];
-                    $_SESSION['user_role']   = $candidate['role'];
-                    $_SESSION['user_avatar'] = $candidate['avatar'] ?? '';
-                    $_SESSION['logged_in']   = true;
-                    $_SESSION['login_time']  = time();
-                    $user = $candidate;
+        if ($requireOtp) {
+            // Validate credentials first WITHOUT setting logged_in session
+            $stmt = $pdo->prepare("SELECT * FROM users WHERE email = :email AND status = 'active' LIMIT 1");
+            $stmt->execute([':email' => strtolower($emailVal)]);
+            $candidate = $stmt->fetch();
+
+            if ($candidate && password_verify($password, $candidate['password'])) {
+                $otpRes = createEmailOtp($pdo, (int)$candidate['id'], $candidate['email'], 'login');
+                if (!$otpRes['success']) {
+                    // Cooldown active — if same user already has pending OTP, go to verify page
+                    $_SESSION['pending_otp_user'] = [
+                        'id'        => (int)$candidate['id'],
+                        'name'      => $candidate['name'],
+                        'email'     => $candidate['email'],
+                        'role'      => $candidate['role'],
+                        'avatar'    => $candidate['avatar'] ?? '',
+                        'remember'  => $remember,
+                        'redirect'  => $postRedirect,
+                        'guest_sid' => $guestSid,
+                    ];
+                    flash($otpRes['error'], 'warning');
+                    redirect(SITE_URL . '/verify-otp.php');
                 }
-            } catch (PDOException $e) {
-                $user = false;
-            }
-        }
 
-        if ($user) {
+                $mailErr = null;
+                $sent = sendOtpEmail($pdo, $candidate, $otpRes['otp'], 'login', $mailErr);
+                if (!$sent) {
+                    flash('Unable to send login OTP email: ' . ($mailErr ?? 'SMTP error'), 'error');
+                } else {
+                    $_SESSION['pending_otp_user'] = [
+                        'id'        => (int)$candidate['id'],
+                        'name'      => $candidate['name'],
+                        'email'     => $candidate['email'],
+                        'role'      => $candidate['role'],
+                        'avatar'    => $candidate['avatar'] ?? '',
+                        'remember'  => $remember,
+                        'redirect'  => $postRedirect,
+                        'guest_sid' => $guestSid,
+                    ];
+                    logActivity($pdo, (int)$candidate['id'], 'login_otp_sent', '6-digit login OTP sent to ' . $candidate['email']);
+                    flash('A 6-digit OTP verification code has been sent to your email.', 'info');
+                    redirect(SITE_URL . '/verify-otp.php');
+                }
+            } else {
+                flash('Invalid email or password.', 'error');
+            }
+        } else {
+            $user = login($pdo, $emailVal, $password);
+
+            if ($user) {
             if ($remember) {
                 $params = session_get_cookie_params();
                 setcookie(
@@ -117,6 +145,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             flash('Invalid email or password.', 'error');
         }
+        }
     }
 }
 
@@ -158,7 +187,7 @@ include __DIR__ . '/includes/header.php';
                             <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1">
                             <label class="form-check-label small" for="remember">Remember me</label>
                         </div>
-                        <a href="#" class="small text-decoration-none text-danger" data-bs-toggle="modal" data-bs-target="#forgotModal">
+                        <a href="<?php echo SITE_URL; ?>/forgot-password.php" class="small text-decoration-none text-danger">
                             Forgot Password?
                         </a>
                     </div>

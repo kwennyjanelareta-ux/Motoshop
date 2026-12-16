@@ -1,0 +1,21 @@
+-- Update seed products with generated product images
+UPDATE `products` SET `image` = 'hlm-001.png' WHERE `product_code` = 'HLM-001' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'hlm-002.png' WHERE `product_code` = 'HLM-002' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'tir-001.png' WHERE `product_code` = 'TIR-001' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'tir-002.png' WHERE `product_code` = 'TIR-002' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'oil-001.png' WHERE `product_code` = 'OIL-001' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'oil-002.png' WHERE `product_code` = 'OIL-002' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'brk-001.png' WHERE `product_code` = 'BRK-001' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'brk-002.png' WHERE `product_code` = 'BRK-002' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'chn-001.png' WHERE `product_code` = 'CHN-001' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'chn-002.png' WHERE `product_code` = 'CHN-002' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'bat-001.png' WHERE `product_code` = 'BAT-001' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'bat-002.png' WHERE `product_code` = 'BAT-002' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'mir-001.png' WHERE `product_code` = 'MIR-001' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'mir-002.png' WHERE `product_code` = 'MIR-002' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'hdl-001.png' WHERE `product_code` = 'HDL-001' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'hdl-002.png' WHERE `product_code` = 'HDL-002' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'acc-001.png' WHERE `product_code` = 'ACC-001' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'acc-002.png' WHERE `product_code` = 'ACC-002' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'spr-001.png' WHERE `product_code` = 'SPR-001' AND (`image` IS NULL OR `image` = '');
+UPDATE `products` SET `image` = 'spr-002.png' WHERE `product_code` = 'SPR-002' AND (`image` IS NULL OR `image` = '');

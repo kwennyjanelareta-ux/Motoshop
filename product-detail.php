@@ -6,8 +6,9 @@ if (!isLoggedIn()) {
     requireLogin();
 }
 
-$productId = (int)($_GET['id'] ?? 0);
-$product   = null;
+$productId   = (int)($_GET['id'] ?? 0);
+$productSlug = trim($_GET['slug'] ?? '');
+$product     = null;
 
 if ($productId > 0) {
     $stmt = $pdo->prepare(
@@ -19,6 +20,17 @@ if ($productId > 0) {
          LIMIT 1"
     );
     $stmt->execute([':id' => $productId]);
+    $product = $stmt->fetch();
+} elseif ($productSlug !== '') {
+    $stmt = $pdo->prepare(
+        "SELECT p.*, c.name AS category_name, b.name AS brand_name
+         FROM products p
+         LEFT JOIN categories c ON c.id = p.category_id
+         LEFT JOIN brands b ON b.id = p.brand_id
+         WHERE p.slug = :slug AND p.status = 'active'
+         LIMIT 1"
+    );
+    $stmt->execute([':slug' => $productSlug]);
     $product = $stmt->fetch();
 }
 

@@ -196,4 +196,26 @@ function renderPaymentBadge(string $status): string {
     </div>
 </div>
 
+<div class="d-flex justify-content-end align-items-center gap-2 mt-3">
+    <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" id="autoRefreshToggle" checked>
+        <label class="form-check-label small text-muted" for="autoRefreshToggle">
+            Auto-refresh orders (<span id="autoRefreshCountdown">20</span>s)
+        </label>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const toggle = document.getElementById('autoRefreshToggle');
+    const cdEl   = document.getElementById('autoRefreshCountdown');
+    let sec = 20;
+    setInterval(function () {
+        if (!toggle || !toggle.checked) return;
+        sec--;
+        if (cdEl) cdEl.textContent = sec;
+        if (sec <= 0) location.reload();
+    }, 1000);
+});
+</script>
+
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

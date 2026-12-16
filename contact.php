@@ -6,7 +6,7 @@ $settings = getSettings($pdo);
 $shopName    = $settings['shop_name'] ?? SITE_NAME;
 $shopEmail   = $settings['shop_email'] ?? 'info@motoshop.com';
 $shopPhone   = $settings['shop_phone'] ?? '+63 912 345 6789';
-$shopAddress = $settings['shop_address'] ?? '123 Motorcycle Ave, Makati City, Metro Manila';
+$shopAddress = $settings['shop_address'] ?? 'Mati, San Miguel, Zamboanga del Sur';
 
 $errors = [];
 $success = false;

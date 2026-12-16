@@ -36,7 +36,7 @@ try {
 }
 
 $shopName    = $settings['shop_name'] ?? SITE_NAME;
-$shopAddress = $settings['shop_address'] ?? '123 Motorcycle Ave, Makati City, Metro Manila';
+$shopAddress = $settings['shop_address'] ?? 'Mati, San Miguel, Zamboanga del Sur';
 $shopPhone   = $settings['shop_phone'] ?? '';
 $receiptFooter = $settings['receipt_footer'] ?? 'Thank you for your purchase!';
 ?>

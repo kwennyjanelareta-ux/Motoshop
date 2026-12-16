@@ -13,16 +13,32 @@ $cartStmt = $pdo->prepare("SELECT id FROM carts WHERE user_id = ? LIMIT 1");
 $cartStmt->execute([$userId]);
 $cartId = (int)$cartStmt->fetchColumn();
 
+// Support checking out only selected cart items (?items=1,2,3)
+$selectedParam = trim($_POST['selected_items'] ?? $_GET['items'] ?? '');
+$selectedIds   = array_values(array_filter(array_map('intval', explode(',', $selectedParam))));
+
 $cartItems = [];
 if ($cartId > 0) {
-    $itemsStmt = $pdo->prepare(
-        "SELECT ci.id AS cart_item_id, ci.product_id, ci.quantity, ci.price,
-                p.name, p.product_code, p.image, p.stock, p.status
-         FROM cart_items ci
-         JOIN products p ON p.id = ci.product_id
-         WHERE ci.cart_id = ?"
-    );
-    $itemsStmt->execute([$cartId]);
+    if (!empty($selectedIds)) {
+        $placeholders = implode(',', array_fill(0, count($selectedIds), '?'));
+        $itemsStmt = $pdo->prepare(
+            "SELECT ci.id AS cart_item_id, ci.product_id, ci.quantity, ci.price,
+                    p.name, p.product_code, p.image, p.stock, p.status
+             FROM cart_items ci
+             JOIN products p ON p.id = ci.product_id
+             WHERE ci.cart_id = ? AND ci.id IN ($placeholders)"
+        );
+        $itemsStmt->execute(array_merge([$cartId], $selectedIds));
+    } else {
+        $itemsStmt = $pdo->prepare(
+            "SELECT ci.id AS cart_item_id, ci.product_id, ci.quantity, ci.price,
+                    p.name, p.product_code, p.image, p.stock, p.status
+             FROM cart_items ci
+             JOIN products p ON p.id = ci.product_id
+             WHERE ci.cart_id = ?"
+        );
+        $itemsStmt->execute([$cartId]);
+    }
     $cartItems = $itemsStmt->fetchAll();
 }
 
@@ -184,14 +200,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            // Clear cart items
-            $pdo->prepare("DELETE FROM cart_items WHERE cart_id = ?")->execute([$cartId]);
+            // Remove only the checked-out cart items
+            $checkedOutItemIds = array_map(static fn($ci) => (int)$ci['cart_item_id'], $cartItems);
+            if (!empty($checkedOutItemIds)) {
+                $delPlaceholders = implode(',', array_fill(0, count($checkedOutItemIds), '?'));
+                $pdo->prepare("DELETE FROM cart_items WHERE cart_id = ? AND id IN ($delPlaceholders)")
+                    ->execute(array_merge([$cartId], $checkedOutItemIds));
+            }
 
             $pdo->commit();
 
             logActivity($pdo, $userId, 'place_order', 'Placed order ' . $orderNumber);
 
-            // Notify all active admins
+            // Notify customer & all active admins
+            sendNotification(
+                $pdo,
+                $userId,
+                'Order Placed #' . $orderNumber,
+                'Your order (' . formatPrice($total) . ') has been placed and is now pending.',
+                'order',
+                SITE_URL . '/customer/order-detail.php?id=' . $orderId
+            );
             $admins = $pdo->query("SELECT id FROM users WHERE role = 'admin' AND status = 'active'")->fetchAll();
             foreach ($admins as $adm) {
                 sendNotification(
@@ -199,9 +228,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (int)$adm['id'],
                     'New Order #' . $orderNumber,
                     'Customer ' . $form['shipping_name'] . ' placed an order (' . formatPrice($total) . ').',
-                    'order'
+                    'order',
+                    SITE_URL . '/admin/orders/view.php?id=' . $orderId
                 );
             }
+
+            // Send SMTP order confirmation email (safe no-op if SMTP is disabled)
+            sendOrderConfirmationEmail($pdo, $orderId);
 
             redirect(SITE_URL . '/order-success.php?order_id=' . $orderId);
         } catch (Throwable $e) {
@@ -240,6 +273,7 @@ include __DIR__ . '/includes/header.php';
 
 <form method="POST" action="<?php echo SITE_URL; ?>/checkout.php" enctype="multipart/form-data">
     <?php csrfField(); ?>
+    <input type="hidden" name="selected_items" value="<?php echo htmlspecialchars(implode(',', $selectedIds), ENT_QUOTES, 'UTF-8'); ?>">
     <div class="row g-4">
         <!-- Left: Delivery & Payment -->
         <div class="col-lg-7">
