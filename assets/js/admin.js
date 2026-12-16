@@ -69,11 +69,26 @@ function generateProductCode(prefix = 'MOTO') {
 
 function initProductCodeGenerator() {
     const btn = document.getElementById('generateCodeBtn');
-    const codeInput = document.getElementById('product_code') || document.querySelector('input[name="code"], input[name="sku"]');
+    const codeInput = document.getElementById('productCode')
+        || document.getElementById('product_code')
+        || document.querySelector('input[name="product_code"], input[name="code"], input[name="sku"]');
 
     if (btn && codeInput) {
-        btn.addEventListener('click', function () {
-            codeInput.value = generateProductCode();
+        btn.addEventListener('click', async function () {
+            try {
+                const response = await fetch('get_code.php', {
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store'
+                });
+                if (!response.ok) throw new Error('Product code endpoint unavailable');
+
+                const data = await response.json();
+                if (!data.code) throw new Error('Invalid product code response');
+                codeInput.value = data.code;
+            } catch (error) {
+                codeInput.value = generateProductCode('PRD');
+                console.warn(error);
+            }
         });
     }
 }

@@ -3,6 +3,7 @@ require_once '../../config/config.php';
 requireRole(['admin']);
 
 header('Content-Type: application/json');
+header('Cache-Control: no-store, no-cache, must-revalidate');
 
 $code = '';
 try {
@@ -14,7 +15,7 @@ try {
     } while ((int)$stmt->fetchColumn() > 0);
 
     echo json_encode(['code' => $code]);
-} catch (Exception $e) {
+} catch (Throwable $e) {
     http_response_code(500);
     echo json_encode(['error' => 'Failed to generate product code']);
 }

@@ -265,20 +265,8 @@ require_once __DIR__ . '/../includes/header.php';
 </div>
 
 <?php
-$getCodeUrl = SITE_URL . '/admin/products/get_code.php';
 $extraScripts = <<<HTML
 <script>
-document.getElementById('generateCodeBtn').addEventListener('click', function () {
-    fetch('{$getCodeUrl}')
-        .then(res => res.json())
-        .then(data => {
-            if (data.code) {
-                document.getElementById('productCode').value = data.code;
-            }
-        })
-        .catch(err => console.error(err));
-});
-
 document.getElementById('imageInput').addEventListener('change', function (e) {
     const file = e.target.files[0];
     const preview = document.getElementById('imagePreview');
